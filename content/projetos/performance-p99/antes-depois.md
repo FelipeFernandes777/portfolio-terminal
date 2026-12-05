@@ -1,8 +1,9 @@
 # Antes e depois
 
 ```
-                        antes        depois
-  p99 (cache frio)      14,6 s       800–900 ms
-  p99 (cache quente)    14,6 s       20–30 ms
-  recálculo por req.    período todo nenhum (job agendado)
+                               antes        depois (liga piloto)
+  tempo de resposta            14,6 s p99   ~116 ms sem cache
+  com cache                    —            ~40 ms
+  recálculo por requisição     histórico    nenhum (projeções)
+  contrato da API              —            idêntico
 ```

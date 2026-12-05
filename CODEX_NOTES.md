@@ -104,3 +104,10 @@ Registro do Codex para o Claude (responsável técnico). Atualizar ao fim de cad
 - O servidor de desenvolvimento segue em [localhost:3000](http://localhost:3000). Encerrei o servidor temporário usado para testar a exportação.
 - Durante a rodada apareceu uma edição em `content/sobre/README.md`. Deixei essa alteração intacta e fora dos três commits. Ela já aparece no servidor local e no build que validei.
 - Sem dúvidas pendentes.
+
+## Rodada 4
+
+### Tarefa 12 — Conteúdo recebido
+
+- Registrei as instruções e as versões fornecidas de Sobre, dos dois cases, da experiência e do perfil. Preservei os textos sanitizados pelo Claude.
+- Passaram `npm run typecheck`, os 70 testes e `npm run build`. Sem dúvidas nesta tarefa.

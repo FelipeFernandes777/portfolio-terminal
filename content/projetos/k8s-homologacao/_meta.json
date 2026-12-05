@@ -1,4 +1,4 @@
 {
-  "description": "Kubernetes na AWS · CI/CD · CloudWatch + Grafana",
+  "description": "EKS na AWS · Prometheus/Grafana · logs seguros",
   "order": 3
 }

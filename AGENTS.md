@@ -179,3 +179,53 @@ não é renderizada. Implemente-a no terminal (`markdown.ts` + `LineView`/CSS) e
 ### Entrega
 Um commit por tarefa (o 1º incluindo o conteúdo do Claude), `npm test` + `npm run build` passando,
 seção "Rodada 3" no `CODEX_NOTES.md`, dev server em http://localhost:3000.
+
+---
+
+## Rodada 4 (05/12 13h): pronto para publicar
+
+Contexto: o Claude reescreveu, sem commit, `content/sobre/README.md`, os cases `performance-p99` e
+`k8s-homologacao`, `experiencia/trade-arena.md` e `profile.ts` (novos pods). **Regra de sigilo:** esses textos
+vêm de documentos internos da Trade Arena e foram sanitizados. Não adicione nomes de cluster, domínios, tabelas,
+classes, tenants, SHAs, custos ou qualquer identificador interno.
+
+### Tarefa 12 — Commitar o conteúdo
+`npm run typecheck`, `npm test`, `npm run build`. Commit: `feat: cases detalhados da Trade Arena e sobre completo`.
+
+### Tarefa 13 — Imagem de prévia (Open Graph) e metadados
+- `src/app/opengraph-image.tsx` com `ImageResponse` (1200×630), gerada no build estático: fundo do terminal,
+  barra com os 3 círculos, "FELIPE" grande em gradiente ciano→roxo, `profile.role`, badges da stack e
+  `felipe@portfolio ~ %` com cursor. Versão por rota de projeto, se couber sem complicar.
+- `metadataBase` a partir de `NEXT_PUBLIC_SITE_URL` (fallback `http://localhost:3000`), `twitter: summary_large_image`,
+  `alternates.languages` (pt-BR/en), favicon simples `>_` (SVG).
+
+### Tarefa 14 — Prints do PuxaCRM
+- Capture **somente páginas públicas** de https://puxacrm.app (sem login, sem dados de clientes): seção inicial,
+  funcionalidades e o que mais mostrar bem o produto. Desktop 1440×900 e celular 390×844. Use Playwright ou outra
+  ferramenta local. Salve como `.webp` otimizado em `public/projetos/puxacrm/`.
+- Sintaxe de imagem no Markdown: `![legenda](/caminho.webp)`.
+  Terminal: miniatura inline (máx. 520px de largura, borda do terminal, legenda em cinza abaixo), clique abre em
+  tamanho real num overlay com `Esc` para fechar. Modo visual: `<figure>` com legenda e o mesmo overlay.
+- Acrescente uma seção `## Telas` no `content/projetos/puxacrm/README.md` com 3 a 5 prints e legendas curtas.
+
+### Tarefa 15 — Versão em inglês
+- Rotas `/en/...` espelhando as atuais (estáticas). `content/en/` com a mesma estrutura de `content/`;
+  `src/lib/content.ts` lê por idioma. Textos de interface (help, erros, dicas, sugestões, modo visual) num
+  dicionário `src/i18n/`.
+- Comando `lang en` / `lang pt` + seletor `PT | EN` discreto na barra de título; escolha salva em `localStorage`;
+  `<html lang>` correto e `hreflang`.
+- **Tradução:** natural e profissional (não literal), termos técnicos em inglês, mesmo tom. Indicações:
+  manter o texto **original em português** e adicionar abaixo uma tradução marcada "Translated from Portuguese".
+- Testes para o carregamento por idioma e para `lang`.
+
+### Tarefa 16 — Analytics gratuito e deploy
+- Cloudflare Web Analytics: se `NEXT_PUBLIC_CF_BEACON_TOKEN` existir, incluir o beacon
+  (`https://static.cloudflareinsights.com/beacon.min.js`) no layout; sem a variável, nada é carregado.
+- README do repositório em inglês (com resumo em português): print do terminal, como rodar, como editar o conteúdo,
+  arquitetura, testes e deploy na Vercel (plano Hobby) e no GitHub Pages.
+- GitHub Actions `ci.yml`: typecheck, test e build em PR e push.
+- `LICENSE`: MIT para o código e uma nota de que `content/` e `public/curriculo.pdf` são pessoais (todos os direitos reservados).
+- Conferir que nada sensível vai para o repositório (sem `.env`, sem tokens).
+
+### Entrega
+Um commit por tarefa, tudo passando, seção "Rodada 4" no `CODEX_NOTES.md`, dev server em http://localhost:3000.
