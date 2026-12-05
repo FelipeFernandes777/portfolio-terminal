@@ -229,12 +229,21 @@ export function Terminal({ root, onModeChange }: Props) {
       } catch {}
       const target = urlToPath(window.location.pathname);
       const deep = target.length > 0 && !!getDir(root, target);
+      const command = window.history.state?.terminalCommand;
+      if (typeof command === "string") {
+        // Consome o pedido do modo visual antes de executar, inclusive em recargas.
+        window.history.replaceState(null, "");
+        skipRef.current = true;
+      }
       const d = new Date();
       const stamp = d.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
       pushLines([[{ text: `Last login: ${stamp.replace(/,/g, "")} on ttys001`, color: "muted" }]]);
       await pause(600);
       setBusyState(false);
-      if (deep) {
+      if (typeof command === "string") {
+        if (deep) changeDir(target, false);
+        execute(command);
+      } else if (deep) {
         await typeAndRun(`cd ${pathLabel(target)}`);
         await pause(250);
         const dir = getDir(root, target);

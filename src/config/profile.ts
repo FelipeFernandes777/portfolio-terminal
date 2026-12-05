@@ -46,3 +46,10 @@ export const profile = {
 };
 
 export type Profile = typeof profile;
+
+// Rótulos do modo visual, associados à pasta para acompanhar a ordenação do conteúdo.
+export const projectLabels: Record<string, string> = {
+  puxacrm: "Case principal",
+  "performance-p99": "Resultado medido",
+  "k8s-aws-lab": "Opcional",
+};

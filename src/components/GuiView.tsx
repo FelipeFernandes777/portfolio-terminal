@@ -1,43 +1,131 @@
 "use client";
 
-// TAREFA DO CODEX (ver AGENTS.md, tarefa 2): substituir este esqueleto pela versão
-// completa do "modo visual" desenhada no Figma (seção 03 · Mobile e modo visual).
-// O contrato (props) deve continuar o mesmo.
-
+import { useEffect, useRef, useState } from "react";
 import { profile } from "@/config/profile";
-import type { DirNode } from "@/terminal/types";
+import { getDir, getNode, pathUrl } from "@/terminal/fs";
+import type { DirNode, Path } from "@/terminal/types";
+import { Markdown } from "./gui/Markdown";
+import { Project } from "./gui/Project";
 
 interface Props {
   root: DirNode;
   onTerminal: () => void;
 }
 
+const sections = {
+  projetos: "Projetos",
+  sobre: "Sobre",
+  experiencia: "Experiência",
+  contato: "Contato",
+};
+
+function readme(dir: DirNode) {
+  const file = getNode(dir, ["README.md"]);
+  return file?.type === "file" ? file.content : "";
+}
+
+function ResumeLink() {
+  return <a className="gui-resume" href={profile.resume} download>Baixar currículo</a>;
+}
+
 export function GuiView({ root, onTerminal }: Props) {
-  const projetos = root.children.find((c) => c.type === "dir" && c.name === "projetos");
+  const view = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const projects = getDir(root, ["projetos"])?.children.filter((node) => node.type === "dir") ?? [];
+  const about = getDir(root, ["sobre"]);
+  const stack = new Intl.ListFormat("pt-BR").format(profile.stack);
+
+  function openTerminal(path: Path, command?: string) {
+    // O terminal consome o comando uma vez, a partir da pasta do README.
+    const state = command ? { terminalCommand: command } : null;
+    window.history.pushState(state, "", pathUrl(path));
+    onTerminal();
+  }
+
+  useEffect(() => {
+    if (!view.current || !window.IntersectionObserver) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("gui-enter");
+        observer.unobserve(entry.target);
+      }
+    });
+    view.current.querySelectorAll("section").forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="gui">
-      <nav className="gui-nav">
-        <strong className="mono">~/{profile.user}</strong>
+    <div className="gui" id="inicio" ref={view}>
+      <nav className="gui-nav" aria-label="Navegação principal">
+        <a className="gui-home" href="#inicio">~/{profile.user}</a>
+        <div className="gui-links">
+          {Object.entries(sections).map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+        </div>
         <button type="button" className="gui-back" onClick={onTerminal}>
-          <span className="c-green">&gt;_</span> voltar ao terminal
+          <span className="c-green" aria-hidden="true">&gt;_ </span>voltar ao terminal
         </button>
       </nav>
-      <section className="gui-hero">
+
+      <section className="gui-hero" aria-labelledby="nome">
         <p className="gui-label">{profile.role}</p>
-        <h1>{profile.name}</h1>
-        <p className="gui-muted">{profile.stack.join(", ")}. {profile.availability}.</p>
+        <h1 id="nome">{profile.name}</h1>
+        <p className="gui-muted">{stack}. {profile.availability}.</p>
+        <div className="gui-actions">
+          <ResumeLink />
+          {profile.email && <a href={`mailto:${profile.email}`}>Falar comigo</a>}
+        </div>
       </section>
-      {projetos?.type === "dir" && (
-        <section className="gui-grid">
-          {projetos.children.filter((c) => c.type === "dir").map((p) => (
-            <article key={p.name} className="gui-card">
-              <h2>{p.name}</h2>
-              <p className="gui-muted">{p.type === "dir" ? p.description : ""}</p>
-              <code className="mono gui-muted">$ cd projetos/{p.name}</code>
-            </article>
+
+      <section id="projetos" aria-labelledby="titulo-projetos">
+        <h2 id="titulo-projetos" className="sr-only">{sections.projetos}</h2>
+        <div className="gui-grid">
+          {projects.map((project) => (
+            <Project
+              key={project.name}
+              project={project}
+              source={readme(project)}
+              open={selected === project.name}
+              onToggle={() => setSelected(selected === project.name ? null : project.name)}
+              openTerminal={openTerminal}
+            />
           ))}
-        </section>
-      )}
+        </div>
+      </section>
+
+      <section id="sobre" className="gui-section">
+        <h2>{sections.sobre}</h2>
+        {about && (
+          <Markdown
+            source={readme(about)}
+            headingOffset={2}
+            onCommand={(cmd) => openTerminal(["sobre"], cmd)}
+          />
+        )}
+      </section>
+
+      <section id="experiencia" className="gui-section">
+        <h2>{sections.experiencia}</h2>
+        <ol className="gui-timeline">
+          {profile.timeline.map((item) => (
+            <li key={item.hash}>
+              <span className="gui-year">{item.year}</span>
+              <span className={item.pending ? "gui-pending" : undefined}>{item.text}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="contato" className="gui-section">
+        <h2>{sections.contato}</h2>
+        <div className="gui-contact">
+          {profile.email && <a href={`mailto:${profile.email}`}>{profile.email}</a>}
+          {profile.linkedin && <a href={profile.linkedin}>LinkedIn</a>}
+          {profile.github && <a href={profile.github}>GitHub</a>}
+          <ResumeLink />
+        </div>
+      </section>
     </div>
   );
 }

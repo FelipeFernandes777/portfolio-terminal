@@ -17,7 +17,7 @@ export function TitleBar({ title, onVisual, onClose }: Props) {
         <span className="light max"><span>+</span></span>
       </div>
       <div className="title" aria-live="polite">{title}</div>
-      <button type="button" className="visual-btn" onClick={onVisual}>
+      <button type="button" className="visual-btn" aria-label="Modo visual" onClick={onVisual}>
         <span aria-hidden="true">◧</span>
         <span className="visual-label"> modo visual</span>
       </button>

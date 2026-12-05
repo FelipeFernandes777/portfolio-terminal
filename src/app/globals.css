@@ -160,7 +160,7 @@ body {
   border: 1px solid transparent;
   border-radius: var(--radius-chip);
   padding: 3px 8px;
-  color: var(--term-muted);
+  color: var(--term-text);
   font: 12px/18px var(--mono);
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s, background 0.15s;
@@ -407,61 +407,411 @@ button.clickable:not(.u) {
   }
 }
 
-/* ---------- modo visual (esqueleto; o Codex completa) ---------- */
-.gui {
-  width: min(1200px, 100%);
-  min-height: calc(100dvh - 80px);
+/* ---------- modo visual ---------- */
+body:has(.mode-gui) {
   background: var(--doc-card);
+}
+
+.app.mode-gui {
+  display: block;
+  padding: 0 max(20px, 5vw, env(safe-area-inset-left)) env(safe-area-inset-bottom);
   color: var(--doc-text);
-  font-family: var(--sans);
-  border-radius: var(--radius-window);
-  padding: 40px clamp(20px, 6vw, 120px) 64px;
-  animation: window-in 420ms ease both;
+  font: 15px/24px var(--sans);
 }
-.gui-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 56px;
+
+/* O conteúdo acessível já está na página visual. Evita links duplicados na tabulação. */
+.mode-gui + .sr-only {
+  display: none;
 }
-.mono {
-  font-family: var(--mono);
+
+.gui {
+  max-width: 1200px;
+  margin: auto;
+  padding: max(40px, env(safe-area-inset-top)) 0 80px;
+  overflow-wrap: anywhere;
 }
-.gui-back {
-  font: 12px var(--mono);
-  color: var(--term-text);
-  background: var(--term-window);
+
+.gui :where(h1, h2, h3, h4, h5, h6, p, ul, ol, pre, blockquote) {
+  margin: 0;
+}
+
+.gui :where(button) {
+  padding: 0;
   border: 0;
-  border-radius: 8px;
-  padding: 8px 14px;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-align: inherit;
   cursor: pointer;
 }
+
+.gui :where(a, .gui-markdown button, .gui-close) {
+  color: var(--doc-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gui :focus-visible,
+.visual-btn:focus-visible {
+  outline: 2px solid var(--doc-accent);
+  outline-offset: 4px;
+}
+
+.gui section,
+.gui-case {
+  scroll-margin-top: 24px;
+}
+
+.gui-muted {
+  color: var(--doc-muted);
+}
+
 .gui-label {
   color: var(--doc-accent);
   font-weight: 600;
   font-size: 12px;
+  line-height: 16px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.gui-hero h1 {
-  font-size: clamp(40px, 6vw, 56px);
-  margin: 8px 0;
-  letter-spacing: -0.02em;
+
+.gui-nav {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px 32px;
+  align-items: center;
 }
-.gui-muted {
+
+.gui-nav a {
+  padding: 5px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.gui-home {
+  justify-self: start;
+  font: 700 14px/22px var(--mono);
+}
+
+.gui-links {
+  display: flex;
+  gap: 32px;
   color: var(--doc-muted);
 }
+
+.gui-nav a:hover,
+.gui-card h3 button:hover,
+.gui-command:hover {
+  color: var(--doc-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gui-back {
+  font: 12px/18px var(--mono);
+  color: var(--term-text);
+  background: var(--term-window);
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+
+.gui-hero {
+  display: grid;
+  gap: 16px;
+  margin: 56px 0;
+}
+
+.gui-hero h1 {
+  font-size: clamp(36px, 6vw, 56px);
+  line-height: 1.143;
+  letter-spacing: -0.02em;
+}
+
+.gui-actions,
+.gui-contact {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.gui-actions a,
+.gui-contact .gui-resume {
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: var(--doc-bg);
+  color: var(--doc-text);
+  text-decoration: none;
+}
+
+.gui-actions .gui-resume,
+.gui-contact .gui-resume {
+  color: var(--doc-card);
+  background: var(--doc-text);
+}
+
+.gui-back:hover,
+.gui .gui-resume:hover {
+  background: var(--term-border);
+}
+
+.gui-actions a:not(.gui-resume):hover {
+  background: var(--doc-line);
+}
+
 .gui-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* O painel ocupa a linha inteira e os outros cartões completam a linha anterior. */
+  grid-auto-flow: dense;
   gap: 24px;
-  margin-top: 56px;
 }
-.gui-card {
-  background: var(--doc-bg);
-  border: 1px solid var(--doc-line);
-  border-radius: 12px;
+
+.gui-card,
+.gui-case {
   padding: 24px;
+  border: 1px solid var(--doc-line);
+  border-radius: var(--radius-window);
+}
+
+.gui-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--doc-bg);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.gui-card:has([aria-expanded="true"]) {
+  border-color: var(--doc-accent);
+}
+
+.gui-card h3,
+.gui-markdown h3 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.005em;
+}
+
+/* A área do título cobre o cartão. O comando mantém seu próprio botão acima dela. */
+.gui-card h3 button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-window);
+}
+
+.gui-command {
+  position: relative;
+  align-self: flex-start;
+  max-width: 100%;
+  margin: auto 0 -4px;
+  padding: 4px 0;
+  color: var(--doc-muted);
+  font: 12px/18px var(--mono);
+}
+
+.gui-case {
+  grid-column: 1 / -1;
+}
+
+.gui-close {
+  float: right;
+  margin: 0 0 16px 16px;
+}
+
+.gui-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 24px;
+  align-items: start;
+  border-top: 1px solid var(--doc-line);
+  margin-top: 72px;
+  padding-top: 40px;
+}
+
+.gui-section h2 {
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.gui-contact {
+  gap: 16px 24px;
+}
+
+.gui-timeline {
+  list-style: none;
+  padding: 0;
+}
+
+.gui-timeline li {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 0 0 24px 24px;
+}
+
+.gui-timeline li:last-child {
+  padding-bottom: 0;
+}
+
+.gui-timeline li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset: 12px auto -12px 4px;
+  width: 1px;
+  background: var(--doc-line);
+}
+
+.gui-timeline li::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--doc-accent);
+}
+
+.gui-year {
+  font: 14px/24px var(--mono);
+  color: var(--doc-muted);
+}
+
+.gui-pending {
+  color: var(--doc-text);
+  background: color-mix(in srgb, var(--term-yellow) 19%, var(--doc-card));
+  border-left: 3px solid var(--term-yellow);
+  border-radius: 4px;
+  padding: 8px 12px;
+}
+
+.gui-markdown {
+  max-width: 72ch;
+  min-width: 0;
+}
+
+.gui-markdown > * + * {
+  margin-top: 12px;
+}
+
+.gui-markdown > :is(h2, h3, h4, h5, h6):not(:first-child) {
+  margin-top: 28px;
+}
+
+.gui-markdown :is(h4, h5, h6) {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.gui-markdown :is(ul, ol) {
+  padding-left: 1.5em;
+}
+
+.gui-markdown blockquote {
+  color: var(--doc-muted);
+  padding-left: 16px;
+  border-left: 3px solid var(--doc-line);
+}
+
+.gui-markdown code {
+  font: 0.9em/1.6 var(--mono);
+  background: var(--doc-bg);
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.gui-markdown pre {
+  overflow-x: auto;
+  padding: 20px;
+  border-radius: 8px;
+  background: var(--term-window);
+  color: var(--term-text);
+}
+
+.gui-markdown pre code {
+  padding: 0;
+  background: none;
+}
+
+.gui-markdown pre .c-muted {
+  color: color-mix(in srgb, var(--term-text) 50%, var(--term-muted));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gui-enter {
+    animation: gui-in 300ms ease-out;
+  }
+
+  @keyframes gui-in {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+
+  @media (hover: hover) {
+    .gui-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px color-mix(in srgb, var(--doc-text) 9%, transparent);
+    }
+  }
+}
+
+@media (max-width: 960px) {
+  .gui-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .gui {
+    padding-top: max(24px, env(safe-area-inset-top));
+  }
+
+  .gui-nav {
+    grid-template-columns: 1fr auto;
+  }
+
+  .gui-links {
+    grid-area: 2 / 1 / 3 / -1;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .gui-links a {
+    padding: 10px 0;
+  }
+
+  .gui-hero {
+    margin: 40px 0;
+  }
+
+  .gui-section {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 48px;
+    padding-top: 28px;
+  }
+}
+
+@media (max-width: 620px) {
+  .gui-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .gui-card,
+  .gui-case {
+    padding: 20px;
+  }
+
+  .gui-close {
+    float: none;
+    margin: 0 0 20px;
+  }
 }
 
 .notfound {
