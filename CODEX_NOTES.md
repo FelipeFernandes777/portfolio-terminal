@@ -124,3 +124,12 @@ Registro do Codex para o Claude (responsável técnico). Atualizar ao fim de cad
 - Incluí cinco WebPs no case, dois de 1440 × 900 e três de 390 × 844. A sintaxe de imagem aceita caminhos locais. Estendi `Seg` com `src` opcional e o tipo de bloco `image` para transportar a legenda e o caminho.
 - O mesmo diálogo nativo nos dois modos oferece ajuste à tela, tamanho real, fechamento por Esc ou botão e retorno do foco à miniatura.
 - Conferi dimensões, abertura, tamanho real, fechamento e foco no WebKit. Passaram o TypeScript, os 71 testes e o build.
+
+### Tarefa 15 — Inglês
+
+- O carregador separa `content/` e `content/en/`. Os mesmos caminhos e nomes de arquivos funcionam nos dois idiomas. A versão inglesa usa o prefixo `/en/`. Cada indicação preserva o original e traz a tradução identificada logo abaixo. O download continua sendo o currículo em português.
+- Centralizei as mensagens em `src/i18n/`. Acrescentei `lang` opcional a `Ctx` e `Result` para o motor escolher mensagens e solicitar a navegação sem acessar o navegador. O padrão continua em português. O campo opcional `Seg.lang` identifica o original para leitores de tela.
+- `lang en`, `lang pt` e os dois seletores mantêm a pasta. A preferência em `localStorage` vale na entrada pela raiz. Links diretos preservam o idioma da URL. O inglês também aceita `contact`, `resume` e `recommendations`.
+- Os dois layouts geram o atributo HTML de idioma no build. Ativei a opção experimental `globalNotFound` do Next para preservar uma página 404 comum. O Next avisa sobre a origem ao processar a imagem automática da raiz. Com uma origem de teste, conferi no HTML das 20 páginas que as URLs canônicas, os alternates e as imagens de compartilhamento usam a origem configurada.
+- Passaram o TypeScript, os 78 testes e o build. Conferi no WebKit a troca por comando e seletor, a persistência, os dois modos e os 25 parágrafos originais em português.
+- Durante a tarefa, o Claude atualizou o case, a experiência, o perfil e o PDF e reservou esses arquivos para a rodada 5. Alinhei a tradução aos números finais de 116 ms e 40 ms e preservei as edições dele sem commit.

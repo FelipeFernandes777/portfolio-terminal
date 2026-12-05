@@ -1,0 +1,4 @@
+Back end     Java · Spring Boot
+Data         PostgreSQL (AWS RDS) · Redis
+Front end    Next.js
+Hosting      Vercel · Hostinger · Cloudflare · EC2 bastion host

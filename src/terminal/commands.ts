@@ -1,3 +1,5 @@
+import { copy } from "../i18n";
+import { htmlLang, type Lang } from "../i18n/locale";
 import { banner } from "../config/banner";
 import type { Profile } from "@/config/profile";
 import { matchCompletion, type Completion } from "./completion";
@@ -7,6 +9,7 @@ import { closest } from "./suggest";
 import type { DirNode, FsNode, Line, LinkNode, Mode, Path, Seg } from "./types";
 
 export interface Ctx {
+  lang?: Lang;
   root: DirNode;
   cwd: Path;
   prevCwd: Path | null;
@@ -15,6 +18,7 @@ export interface Ctx {
 }
 
 export interface Result {
+  lang?: Lang;
   lines?: Line[];
   cwd?: Path;
   clear?: boolean;
@@ -40,12 +44,13 @@ export const errorLine = (text: string): Line => [{ text: `✖ ${text}`, color: 
 export const successLine = (text: string): Line => [{ text: `✔ ${text}`, color: "green", bold: true }];
 const err = (text: string, extra: Line[] = []): Result => ({ error: true, lines: [errorLine(text), ...extra] });
 
-function openLink(node: LinkNode): Result {
+function openLink(node: LinkNode, lang?: Lang): Result {
+  const t = copy(lang);
   return {
     open: { href: node.href, download: node.download },
     lines: [node.download
-      ? successLine(`Download de ${node.name} solicitado.`)
-      : [{ text: `abrindo ${node.href}…`, color: "muted" }]],
+      ? successLine(`${t.download} — ${node.name}`)
+      : [{ text: `${t.opening} ${node.href}…`, color: "muted" }]],
   };
 }
 
@@ -64,8 +69,8 @@ export function bannerLines(profile: Profile): Line[] {
   ];
 }
 
-const didYouMean = (cmd: string): Line => [
-  { text: "→ você quis dizer ", color: "muted" },
+const didYouMean = (ctx: Ctx, cmd: string): Line => [
+  { text: copy(ctx.lang).guess, color: "muted" },
   { text: cmd, color: "blue", underline: true, cmd },
   { text: "?", color: "muted" },
 ];
@@ -99,14 +104,14 @@ function notFound(cmdName: string, arg: string, ctx: Ctx, kind: "dir" | "file" |
   if (parent) {
     const pool = parent.children.filter((c) => kind === "any" || (kind === "dir" ? c.type === "dir" : c.type !== "dir"));
     const guess = closest(target[target.length - 1] ?? "", pool.map((c) => c.name));
-    if (guess) lines.push(didYouMean(`${cmdName} ${relativePath(ctx.cwd, [...parentPath, guess])}`));
+    if (guess) lines.push(didYouMean(ctx, `${cmdName} ${relativePath(ctx.cwd, [...parentPath, guess])}`));
   }
-  return err(`${cmdName}: no such file or directory: ${arg}`, lines);
+  return err(`${cmdName}: ${copy(ctx.lang).missing}: ${arg}`, lines);
 }
 
-function catNode(node: FsNode): Line[] {
+function catNode(node: FsNode, lang?: Lang): Line[] {
   if (node.type !== "file") return [];
-  if (node.name.endsWith(".md")) return mdToLines(node.content);
+  if (node.name.endsWith(".md")) return mdToLines(node.content, lang);
   return node.content.replace(/\r/g, "").replace(/\n+$/, "").split("\n").map((t) => [{ text: t || " ", color: "text" as const }]);
 }
 
@@ -137,12 +142,11 @@ function countTree(dir: DirNode): [number, number] {
 function socialCommand(name: "linkedin" | "github", label: string): Command {
   return {
     name,
-    usage: name,
-    summary: `abre o perfil no ${label}`,
+    ...copy().commands[name],
     group: "contato",
-    run(_args, { profile }) {
+    run(_args, { profile, lang }) {
       const href = profile[name];
-      if (!href) return err(`Perfil do ${label} indisponível.`);
+      if (!href) return err(`${label} — ${copy(lang).unavailable}`);
       return { open: { href }, lines: [[{ text: href, href, color: "cyan", underline: true }]] };
     },
   };
@@ -151,8 +155,7 @@ function socialCommand(name: "linkedin" | "github", label: string): Command {
 export const COMMANDS: Command[] = [
   {
     name: "ls",
-    usage: "ls [-l] [pasta]",
-    summary: "lista o diretório atual",
+    ...copy().commands.ls,
     group: "nav",
     run(args, ctx) {
       const long = args.includes("-l") || args.includes("-la") || args.includes("-al");
@@ -162,7 +165,7 @@ export const COMMANDS: Command[] = [
       if (!node) return notFound("ls", target ?? "", ctx, "any");
       if (node.type !== "dir") return { lines: [[entrySeg(node, ctx, path.slice(0, -1))]] };
       const kids = sortedChildren(node);
-      if (!kids.length) return { lines: [[{ text: "(vazio)", color: "muted" }]] };
+      if (!kids.length) return { lines: [[{ text: copy(ctx.lang).empty, color: "muted" }]] };
       if (!long) {
         const line: Line = [];
         kids.forEach((k, i) => {
@@ -190,13 +193,12 @@ export const COMMANDS: Command[] = [
   },
   {
     name: "cd",
-    usage: "cd <pasta>",
-    summary: "entra numa pasta  (cd .. volta, cd ~ vai pro início)",
+    ...copy().commands.cd,
     group: "nav",
     run(args, ctx) {
       const arg = args[0] ?? "~";
       if (arg === "-") {
-        if (!ctx.prevCwd) return err("cd: não há diretório anterior");
+        if (!ctx.prevCwd) return err(`cd: ${copy(ctx.lang).noPrev}`);
         return { cwd: ctx.prevCwd, lines: [[{ text: pathLabel(ctx.prevCwd), color: "muted" }]] };
       }
       const path = resolvePath(ctx.cwd, arg);
@@ -204,7 +206,7 @@ export const COMMANDS: Command[] = [
       if (!node) return notFound("cd", arg, ctx, "dir");
       if (node.type !== "dir") {
         const rel = relativePath(ctx.cwd, path);
-        return err(`cd: not a directory: ${arg}`, [didYouMean(`${node.type === "file" ? "cat" : "open"} ${rel}`)]);
+        return err(`cd: ${copy(ctx.lang).notDir}: ${arg}`, [didYouMean(ctx, `${node.type === "file" ? "cat" : "open"} ${rel}`)]);
       }
       // Mostra o conteúdo da pasta logo após o cd: quem não usa terminal já vê para onde ir.
       return { cwd: path, lines: inlineListing(node, { ...ctx, cwd: path }, path) };
@@ -212,14 +214,13 @@ export const COMMANDS: Command[] = [
   },
   {
     name: "cat",
-    usage: "cat <arquivo>",
-    summary: "abre um arquivo",
+    ...copy().commands.cat,
     group: "nav",
     run(args, ctx) {
       if (!args.length) {
         const dir = getDir(ctx.root, ctx.cwd);
         const readme = dir?.children.find((c) => c.name === "README.md");
-        return err("cat: falta o nome do arquivo", readme ? [didYouMean("cat README.md")] : []);
+        return err(`cat: ${copy(ctx.lang).noFile}`, readme ? [didYouMean(ctx, "cat README.md")] : []);
       }
       const lines: Line[] = [];
       for (const a of args) {
@@ -229,43 +230,40 @@ export const COMMANDS: Command[] = [
         if (node.type === "dir") {
           const rel = relativePath(ctx.cwd, path);
           const readme = node.children.find((c) => c.name === "README.md");
-          return err(`cat: ${a}: Is a directory`, [didYouMean(readme ? `cat ${rel}/README.md` : `ls ${rel}`)]);
+          return err(`cat: ${a}: ${copy(ctx.lang).isDir}`, [didYouMean(ctx, readme ? `cat ${rel}/README.md` : `ls ${rel}`)]);
         }
-        if (node.type === "link") return openLink(node);
+        if (node.type === "link") return openLink(node, ctx.lang);
         if (lines.length) lines.push([]);
-        lines.push(...catNode(node));
+        lines.push(...catNode(node, ctx.lang));
       }
       return { lines };
     },
   },
   {
     name: "open",
-    usage: "open <item>",
-    summary: "abre um link ou baixa um arquivo",
+    ...copy().commands.open,
     group: "contato",
     run(args, ctx) {
-      if (!args.length) return err("open: diga o que abrir. Ex.: open curriculo.pdf");
+      if (!args.length) return err(`open: ${copy(ctx.lang).noOpen}`);
       const path = resolvePath(ctx.cwd, args[0]);
       let node = getNode(ctx.root, path);
       // atalho: "open curriculo.pdf" funciona de qualquer pasta
       if (!node) node = ctx.root.children.find((c) => c.type === "link" && c.name === args[0]) ?? null;
       if (!node) return notFound("open", args[0], ctx, "any");
       if (node.type === "dir") return { cwd: path };
-      if (node.type === "file") return { lines: catNode(node) };
-      return openLink(node);
+      if (node.type === "file") return { lines: catNode(node, ctx.lang) };
+      return openLink(node, ctx.lang);
     },
   },
   {
     name: "pwd",
-    usage: "pwd",
-    summary: "mostra onde você está",
+    ...copy().commands.pwd,
     group: "nav",
     run: (_a, ctx) => ({ lines: [[{ text: `/Users/${ctx.profile.user}${ctx.cwd.length ? "/" + ctx.cwd.join("/") : ""}`, color: "text" }]] }),
   },
   {
     name: "tree",
-    usage: "tree [pasta]",
-    summary: "mostra todas as pastas e arquivos",
+    ...copy().commands.tree,
     group: "nav",
     run(args, ctx) {
       const path = args.length ? resolvePath(ctx.cwd, args[0]) : ctx.cwd;
@@ -277,22 +275,20 @@ export const COMMANDS: Command[] = [
           [{ text: pathLabel(path), color: "blue", bold: true }],
           ...treeLines(dir, ctx, path),
           [],
-          [{ text: `${d} diretórios, ${f} arquivos`, color: "muted" }],
+          [{ text: `${d} ${copy(ctx.lang).dirs}, ${f} ${copy(ctx.lang).files}`, color: "muted" }],
         ],
       };
     },
   },
   {
     name: "banner",
-    usage: "banner",
-    summary: "mostra a apresentação e a stack do Felipe",
+    ...copy().commands.banner,
     group: "info",
     run: (_a, { profile }) => ({ lines: bannerLines(profile) }),
   },
   {
     name: "whoami",
-    usage: "whoami",
-    summary: "quem é o Felipe",
+    ...copy().commands.whoami,
     group: "info",
     run: (_a, { profile }) => ({
       lines: [
@@ -304,52 +300,58 @@ export const COMMANDS: Command[] = [
   },
   {
     name: "contato",
-    usage: "contato",
-    summary: "manda uma mensagem pro Felipe",
+    ...copy().commands.contato,
     group: "contato",
     run: () => ({ contact: true }),
   },
   socialCommand("linkedin", "LinkedIn"),
   socialCommand("github", "GitHub"),
   {
-    name: "help",
-    usage: "help",
-    summary: "lista os comandos",
+    name: "lang",
+    ...copy().commands.lang,
     group: "info",
-    run: () => ({ lines: helpLines() }),
+    run(args, ctx) {
+      const next = args[0]?.toLowerCase();
+      if (args.length !== 1 || (next !== "pt" && next !== "en")) {
+        return err(copy(ctx.lang).langUsage, [didYouMean(ctx, ctx.lang === "en" ? "lang pt" : "lang en")]);
+      }
+      return { lang: next, lines: [successLine(`${copy(next).current} · ${next.toUpperCase()}`)] };
+    },
+  },
+  {
+    name: "help",
+    ...copy().commands.help,
+    group: "info",
+    run: (_args, ctx) => ({ lines: helpLines(ctx.lang) }),
   },
   {
     name: "clear",
-    usage: "clear",
-    summary: "limpa a tela  (Ctrl+L)",
+    ...copy().commands.clear,
     group: "info",
     run: () => ({ clear: true }),
   },
   {
     name: "gui",
-    usage: "gui",
-    summary: "abre o modo visual (página comum)",
+    ...copy().commands.gui,
     group: "info",
-    run: () => ({ mode: "gui", lines: [[{ text: "abrindo o modo visual…", color: "muted" }]] }),
+    run: (_args, ctx) => ({ mode: "gui", lines: [[{ text: copy(ctx.lang).openingGui, color: "muted" }]] }),
   },
   {
     name: "history",
-    usage: "history",
-    summary: "comandos que você já rodou",
+    ...copy().commands.history,
     group: "extra",
     run: (_a, ctx) => ({
       lines: ctx.history.length
         ? ctx.history.map((h, i) => [{ text: pad(String(i + 1), 5), color: "muted" }, { text: h, color: "text", cmd: h }] as Line)
-        : [[{ text: "(histórico vazio)", color: "muted" }]],
+        : [[{ text: copy(ctx.lang).noHistory, color: "muted" }]],
     }),
   },
   {
     name: "git",
-    usage: "git log",
-    summary: "a trajetória do Felipe em commits",
+    ...copy().commands.git,
     group: "extra",
-    run(args, { profile }) {
-      if (args[0] !== "log") return { error: true, lines: [[...errorLine("git: aqui só o "), { text: "git log", color: "blue", underline: true, cmd: "git log --oneline" }, { text: " funciona 😉", color: "muted" }]] };
+    run(args, { profile, lang }) {
+      if (args[0] !== "log") return { error: true, lines: [[...errorLine(copy(lang).try), { text: "git log", color: "blue", underline: true, cmd: "git log --oneline" }]] };
       return {
         lines: profile.timeline.map((t) => {
           const l: Line = [{ text: t.hash + " ", color: "yellow" }];
@@ -362,16 +364,15 @@ export const COMMANDS: Command[] = [
   },
   {
     name: "kubectl",
-    usage: "kubectl get pods",
-    summary: "a stack rodando como serviços",
+    ...copy().commands.kubectl,
     group: "extra",
-    run(args, { profile }) {
+    run(args, { profile, lang }) {
       if (args[0] !== "get" || !args[1]?.startsWith("pod")) {
-        return { error: true, lines: [[...errorLine("tente "), { text: "kubectl get pods", color: "blue", underline: true, cmd: "kubectl get pods" }]] };
+        return { error: true, lines: [[...errorLine(copy(lang).try), { text: "kubectl get pods", color: "blue", underline: true, cmd: "kubectl get pods" }]] };
       }
       return {
         lines: [
-          [{ text: pad("NAME", 20) + pad("READY", 8) + pad("STATUS", 10) + "USADO EM", color: "muted" }],
+          [{ text: pad("NAME", 20) + pad("READY", 8) + pad("STATUS", 10) + copy(lang).used, color: "muted" }],
           ...profile.pods.map(
             (p) =>
               [
@@ -381,7 +382,7 @@ export const COMMANDS: Command[] = [
               ] as Line,
           ),
           [],
-          [{ text: "# cada pod é uma tecnologia; USADO EM mostra onde ela rodou de verdade", color: "muted" }],
+          [{ text: copy(lang).pods, color: "muted" }],
         ],
       };
     },
@@ -400,7 +401,7 @@ export const COMMANDS: Command[] = [
     summary: "data e hora",
     group: "extra",
     hidden: true,
-    run: () => ({ lines: [[{ text: new Date().toLocaleString("pt-BR", { dateStyle: "full", timeStyle: "medium" }), color: "text" }]] }),
+    run: (_args, ctx) => ({ lines: [[{ text: new Date().toLocaleString(htmlLang(ctx.lang ?? "pt"), { dateStyle: "full", timeStyle: "medium" }), color: "text" }]] }),
   },
   {
     name: "sudo",
@@ -416,9 +417,9 @@ export const COMMANDS: Command[] = [
     summary: "",
     group: "extra",
     hidden: true,
-    run: () => ({
+    run: (_args, ctx) => ({
       lines: [
-        [{ text: "Não dá pra sair do portfólio… mas dá pra levar o currículo: ", color: "muted" }, { text: "open curriculo.pdf", color: "blue", underline: true, cmd: "open curriculo.pdf" }],
+        [{ text: copy(ctx.lang).exit, color: "muted" }, { text: "open curriculo.pdf", color: "blue", underline: true, cmd: "open curriculo.pdf" }],
       ],
     }),
   },
@@ -430,7 +431,10 @@ const PORTFOLIO_ALIASES = {
   curriculo: "open curriculo.pdf",
 };
 
+const EN_ALIASES = { recommendations: "indicacoes", resume: "curriculo", contact: "contato" };
+
 const ALIASES: Record<string, string> = {
+  recommendations: PORTFOLIO_ALIASES.indicacoes, resume: PORTFOLIO_ALIASES.curriculo, contact: "contato",
   ...PORTFOLIO_ALIASES,
   ll: "ls -l", dir: "ls", la: "ls -l", cls: "clear",
   ajuda: "help", "?": "help", man: "help",
@@ -444,13 +448,9 @@ function aliasFor(name: string) {
 
 export const COMMAND_NAMES = COMMANDS.map((c) => c.name);
 
-export function helpLines(): Line[] {
-  const groups: [Group, string][] = [
-    ["nav", "NAVEGAÇÃO"],
-    ["contato", "CONTATO"],
-    ["info", "GERAL"],
-    ["extra", "EXTRAS"],
-  ];
+export function helpLines(lang: Lang = "pt"): Line[] {
+  const t = copy(lang);
+  const groups = Object.entries(t.groups);
   const out: Line[] = [];
   for (const [g, title] of groups) {
     const cmds = COMMANDS.filter((c) => c.group === g && !c.hidden);
@@ -458,17 +458,19 @@ export function helpLines(): Line[] {
     if (out.length) out.push([]);
     out.push([{ text: title, color: "yellow", bold: true }]);
     for (const c of cmds) {
-      const runnable = /[<[]/.test(c.usage) ? c.name : c.usage;
-      out.push([{ text: "  " }, { text: pad(c.usage, 22), color: "green", cmd: runnable }, { text: c.summary, color: "muted" }]);
+      const { usage, summary } = t.commands[c.name as keyof typeof t.commands] ?? c;
+      const runnable = c.name === "lang" ? (lang === "pt" ? "lang en" : "lang pt")
+        : /[<[]/.test(usage) ? c.name : usage;
+      out.push([{ text: "  " }, { text: pad(usage, 22), color: "green", cmd: runnable }, { text: summary, color: "muted" }]);
     }
   }
   out.push([]);
-  out.push([{ text: "ATALHOS", color: "yellow", bold: true }]);
-  for (const [name, command] of Object.entries(PORTFOLIO_ALIASES)) {
+  out.push([{ text: t.shortcuts, color: "yellow", bold: true }]);
+  for (const [name, command] of Object.entries(lang === "en" ? { ...PORTFOLIO_ALIASES, ...EN_ALIASES } : PORTFOLIO_ALIASES)) {
     out.push([{ text: "  " }, { text: pad(name, 22), color: "green", cmd: name }, { text: command, color: "muted" }]);
   }
-  out.push([{ text: "  Tab completa e avança  ·  Shift+Tab volta  ·  Esc cancela  ·  → aceita", color: "muted" }]);
-  out.push([{ text: "  ↑ ↓ histórico  ·  Ctrl+L limpa  ·  Ctrl+C cancela", color: "muted" }]);
+  out.push([{ text: "  " + t.tabs, color: "muted" }]);
+  out.push([{ text: "  " + t.keys, color: "muted" }]);
   return out;
 }
 
@@ -494,10 +496,10 @@ export function runCommand(input: string, ctx: Ctx): Result {
   const node = getNode(ctx.root, resolvePath(ctx.cwd, name));
   if (node && trimmed === name) {
     const verb = node.type === "dir" ? "cd" : node.type === "file" ? "cat" : "open";
-    return err(`zsh: command not found: ${name}`, [didYouMean(`${verb} ${name}`)]);
+    return err(`zsh: ${copy(ctx.lang).unknown}: ${name}`, [didYouMean(ctx, `${verb} ${name}`)]);
   }
   const guess = closest(name, [...COMMAND_NAMES, ...Object.keys(PORTFOLIO_ALIASES)]);
-  return err(`zsh: command not found: ${name}`, guess ? [didYouMean([guess, ...args].join(" "))] : [[{ text: "digite ", color: "muted" }, { text: "help", color: "yellow", cmd: "help" }, { text: " para ver os comandos", color: "muted" }]]);
+  return err(`zsh: ${copy(ctx.lang).unknown}: ${name}`, guess ? [didYouMean(ctx, [guess, ...args].join(" "))] : [[{ text: copy(ctx.lang).type, color: "muted" }, { text: "help", color: "yellow", cmd: "help" }, { text: copy(ctx.lang).see, color: "muted" }]]);
 }
 
 /** Completa somente argumentos que o comando aceita. */
@@ -509,13 +511,15 @@ export function complete(input: string, ctx: Ctx): Completion {
   const head = input.slice(0, input.length - partial.length);
   if (!tokens.length) {
     const names = COMMANDS.filter((command) => !command.hidden).map((command) => command.name);
-    return matchCompletion(head, partial, [...names, ...Object.keys(PORTFOLIO_ALIASES)]);
+    const extra = ctx.lang === "en" ? Object.keys(EN_ALIASES) : [];
+    return matchCompletion(head, partial, [...names, ...Object.keys(PORTFOLIO_ALIASES), ...extra]);
   }
 
   const name = tokens[0].toLowerCase();
   if (Object.hasOwn(PORTFOLIO_ALIASES, name)) return { value: input };
   const command = aliasFor(name)?.split(" ")[0] ?? name;
   const args = tokens.slice(1);
+  if (command === "lang" && !args.length) return matchCompletion(head, partial, ["en", "pt"]);
   if (command === "git" || command === "kubectl") {
     const words = command === "git" ? ["log"] : ["get", "pods"];
     if (args.length >= words.length || args.some((arg, i) => arg !== words[i])) return { value: input };

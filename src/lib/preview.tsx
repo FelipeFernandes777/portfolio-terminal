@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { profile } from "@/config/profile";
+import { profileFor } from "@/i18n/profile";
+import type { Lang } from "@/i18n/locale";
 import { badge } from "@/terminal/markdown";
 
 export const size = { width: 1200, height: 630 };
@@ -11,7 +12,8 @@ const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
 const palette = Object.fromEntries(Array.from(css.matchAll(/--([\w-]+):\s*(#[\da-f]+);/gi), ([, key, value]) => [key, value]));
 const term = (key: string) => palette[`term-${key}`];
 
-export function preview(project?: string) {
+export function preview(project?: string, lang: Lang = "pt") {
+  const profile = profileFor(lang);
   const user = `${profile.user}@${profile.host}`;
   return new ImageResponse(
     <div style={{ ...size, display: "flex", padding: 32, background: term("bg"), color: term("text") }}>

@@ -1,11 +1,15 @@
 // Versão em HTML puro do conteúdo da pasta atual. Fica escondida visualmente,
 // mas é lida por buscadores e leitores de tela (o terminal é desenhado no cliente).
 import Link from "next/link";
-import { profile } from "@/config/profile";
-import { getDir, pathLabel, pathUrl } from "@/terminal/fs";
+import { profileFor } from "@/i18n/profile";
+import { copy } from "@/i18n";
+import { localizedUrl, type Lang } from "@/i18n/locale";
+import { getDir, pathLabel } from "@/terminal/fs";
 import type { DirNode, Path } from "@/terminal/types";
 
-export function SeoContent({ root, path }: { root: DirNode; path: Path }) {
+export function SeoContent({ root, path, lang }: { root: DirNode; path: Path; lang: Lang }) {
+  const profile = profileFor(lang);
+  const t = copy(lang);
   const dir = getDir(root, path);
   if (!dir) return null;
   const readme = dir.children.find((c) => c.type === "file" && c.name === "README.md");
@@ -17,17 +21,17 @@ export function SeoContent({ root, path }: { root: DirNode; path: Path }) {
       <p>
         {profile.stack.join(", ")}. {profile.availability}.
       </p>
-      <nav aria-label={`Conteúdo de ${pathLabel(path)}`}>
+      <nav aria-label={`${t.contents} ${pathLabel(path)}`}>
         <ul>
           {path.length > 0 && (
             <li>
-              <Link href={pathUrl(path.slice(0, -1))}>Voltar</Link>
+              <Link href={localizedUrl(path.slice(0, -1), lang)}>{t.back}</Link>
             </li>
           )}
           {dir.children.map((c) => (
             <li key={c.name}>
               {c.type === "dir" ? (
-                <Link href={pathUrl([...path, c.name])}>
+                <Link href={localizedUrl([...path, c.name], lang)}>
                   {c.name}
                   {c.description ? ` — ${c.description}` : ""}
                 </Link>

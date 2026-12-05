@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/i18n/client";
 import type { CSSProperties } from "react";
 import type { Line, Seg } from "@/terminal/types";
 import { Screenshot } from "./Screenshot";
@@ -17,6 +18,7 @@ function cls(seg: Seg) {
 }
 
 export function SegView({ seg, onCommand }: { seg: Seg; onCommand: (cmd: string) => void }) {
+  const { t } = useLanguage();
   if (seg.badge) return <Badge text={seg.text} color={seg.color} />;
   if (seg.italic) return <em className={cls(seg)}>{seg.text}</em>;
   if (seg.block === "quote" || seg.block === "callout") {
@@ -25,7 +27,7 @@ export function SegView({ seg, onCommand }: { seg: Seg; onCommand: (cmd: string)
   if (seg.cmd) {
     const cmd = seg.cmd;
     return (
-      <button type="button" className={cls(seg) + " clickable"} onClick={(e) => { e.stopPropagation(); onCommand(cmd); }} title={`executar: ${cmd}`}>
+      <button type="button" className={cls(seg) + " clickable"} onClick={(e) => { e.stopPropagation(); onCommand(cmd); }} title={`${t.run} — ${cmd}`}>
         {seg.text}
       </button>
     );
@@ -38,7 +40,7 @@ export function SegView({ seg, onCommand }: { seg: Seg; onCommand: (cmd: string)
       </a>
     );
   }
-  return <span className={cls(seg)}>{seg.text}</span>;
+  return <span lang={seg.lang} className={cls(seg)}>{seg.text}</span>;
 }
 
 function Banner({ art, label }: { art: string; label: string }) {

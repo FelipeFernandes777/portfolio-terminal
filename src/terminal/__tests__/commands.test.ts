@@ -160,6 +160,30 @@ describe("atalhos do portfólio", () => {
   });
 });
 
+describe("idioma", () => {
+  it.each(["en", "pt"] as const)("lang %s solicita a troca sem alterar a pasta", (lang) => {
+    const result = runCommand(`lang ${lang}`, context(["projetos"]));
+    expect(result.lang).toBe(lang);
+    expect(result.cwd).toBeUndefined();
+    expect(result.error).toBeUndefined();
+  });
+
+  it("orienta em inglês quando o idioma é inválido e completa os argumentos", () => {
+    const ctx = { ...context(), lang: "en" as const };
+    for (const cmd of ["lang", "lang fr", "lang en pt"]) {
+      const result = runCommand(cmd, ctx);
+      expect(result.error).toBe(true);
+      expect(result.lang).toBeUndefined();
+      expect(result.lines?.[0][0].text).toContain("Use lang en or lang pt");
+    }
+    expect(complete("lang e", ctx).value).toBe("lang en ");
+    expect(complete("lang ", ctx).options).toEqual(["en", "pt"]);
+    expect(runCommand("help", ctx).lines?.flat().map((s) => s.text)).toContain("NAVIGATION");
+    expect(runCommand("contact", ctx).contact).toBe(true);
+    expect(runCommand("cat", ctx).lines?.[0][0].text).toContain("specify a file");
+  });
+});
+
 describe("complete", () => {
   it.each(["cd ", "ls ", "ls -l ", "tree "])("%s completa somente pastas", (input) => {
     expect(complete(input, context())).toEqual({ value: input + "projetos/" });

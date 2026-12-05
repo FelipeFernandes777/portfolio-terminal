@@ -104,6 +104,10 @@ describe("blocos e destaques compartilhados", () => {
     ]);
   });
 
+  it("formata os tempos em inglês quando solicitado", () => {
+    expect(mdToLines("```bars\nBefore | 14600 | ms\n```", "en")[0][2].text).toBe("14.6 s");
+  });
+
   it("compara ms com segundos e mantém a proporção exata para as barras do modo visual", () => {
     expect(parseBlocks("```bars\nA | 350 | ms\nB | 1,4 | s\n```")[0]).toMatchObject({
       kind: "bars", rows: [{ ratio: 0.25, color: "green" }, { ratio: 1, color: "red" }],

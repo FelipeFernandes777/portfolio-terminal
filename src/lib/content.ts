@@ -9,6 +9,7 @@
 // Arquivos e pastas que começam com "_" ou "." não aparecem no terminal.
 import fs from "node:fs";
 import path from "node:path";
+import type { Lang } from "../i18n/locale";
 import type { DirNode, FsNode, LinkNode } from "@/terminal/types";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
@@ -33,6 +34,7 @@ function readDir(abs: string, name: string): DirNode & { order: number } {
   const files: FsNode[] = [];
   for (const entry of fs.readdirSync(abs, { withFileTypes: true })) {
     if (entry.name.startsWith("_") || entry.name.startsWith(".")) continue;
+    if (abs === CONTENT_DIR && entry.name === "en") continue;
     const full = path.join(abs, entry.name);
     if (entry.isDirectory()) dirs.push(readDir(full, entry.name));
     else if (/\.(md|txt)$/.test(entry.name)) files.push({ type: "file", name: entry.name, content: fs.readFileSync(full, "utf8") });
@@ -52,9 +54,12 @@ function strip(d: DirNode & { order?: number }): DirNode {
   return { type: "dir", name: d.name, description: d.description, children: d.children.map((c) => (c.type === "dir" ? strip(c) : c)) };
 }
 
-let cache: DirNode | null = null;
+const cache: Partial<Record<Lang, DirNode>> = {};
 
-export function getTree(): DirNode {
-  if (!cache || process.env.NODE_ENV === "development") cache = strip(readDir(CONTENT_DIR, "~"));
-  return cache;
+export function getTree(lang: Lang = "pt"): DirNode {
+  if (!cache[lang] || process.env.NODE_ENV === "development") {
+    const dir = lang === "en" ? path.join(CONTENT_DIR, "en") : CONTENT_DIR;
+    cache[lang] = strip(readDir(dir, "~"));
+  }
+  return cache[lang];
 }

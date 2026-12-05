@@ -1,3 +1,4 @@
+import { htmlLang, type Lang } from "../i18n/locale";
 import type { Color, Line, Seg } from "./types";
 
 const palette = ["cyan", "green", "blue", "red", "purple", "yellow"] as const;
@@ -46,6 +47,8 @@ export function diagramLine(raw: string): Line {
   return out.length ? out : [{ text: " " }];
 }
 
+export const translationMarker = "**Translated from Portuguese**";
+
 export interface Quote {
   kind: "quote";
   name: string;
@@ -74,9 +77,8 @@ type Block =
   | { kind: "callout"; text: string; icon: string; color: Color }
   | { kind: "bars"; rows: Bar[] };
 
-const number = new Intl.NumberFormat("pt-BR", { maximumSignificantDigits: 12 });
-
-function parseBars(lines: string[]): Bar[] | null {
+function parseBars(lines: string[], lang: Lang): Bar[] | null {
+  const number = new Intl.NumberFormat(htmlLang(lang), { maximumSignificantDigits: 12 });
   const data = [];
   for (const line of lines) {
     if (!line.trim()) continue;
@@ -104,7 +106,7 @@ function parseBars(lines: string[]): Bar[] | null {
 }
 
 /** Os dois modos compartilham os limites dos blocos, inclusive os trechos literais. */
-export function parseBlocks(md: string): Block[] {
+export function parseBlocks(md: string, lang: Lang = "pt"): Block[] {
   const lines = md.replace(/\r/g, "").split("\n");
   const blocks: Block[] = [];
   let i = 0;
@@ -115,7 +117,7 @@ export function parseBlocks(md: string): Block[] {
       const code = [];
       while (i < lines.length && !lines[i].trim().startsWith("```")) code.push(lines[i++]);
       if (i < lines.length) i++;
-      const rows = fence[1] === "bars" ? parseBars(code) : null;
+      const rows = fence[1] === "bars" ? parseBars(code, lang) : null;
       blocks.push(rows ? { kind: "bars", rows } : { kind: "code", language: fence[1], lines: code });
       continue;
     }
@@ -170,9 +172,9 @@ function textLine(raw: string): Line {
   return raw.trim() ? inline(raw) : [];
 }
 
-export function mdToLines(md: string): Line[] {
+export function mdToLines(md: string, lang: Lang = "pt"): Line[] {
   const out: Line[] = [];
-  for (const block of parseBlocks(md)) {
+  for (const block of parseBlocks(md, lang)) {
     switch (block.kind) {
       case "text":
         out.push(...block.lines.map(textLine));
@@ -185,14 +187,20 @@ export function mdToLines(md: string): Line[] {
       case "image":
         out.push([{ text: block.caption, src: block.src, block: "image" }]);
         break;
-      case "quote":
+      case "quote": {
+        const split = block.paragraphs.indexOf(translationMarker);
+        const body = split < 0 ? inline(block.paragraphs.join("\n\n")) : [
+          ...inline(block.paragraphs.slice(0, split).join("\n\n")).map((seg) => ({ ...seg, lang: "pt-BR" as const })),
+          ...inline("\n\n" + block.paragraphs.slice(split).join("\n\n")),
+        ];
         out.push([
           { text: "“", block: "quote", color: "cyan" },
-          ...inline(block.paragraphs.join("\n\n")),
+          ...body,
           { text: `\n\n— ${block.name}`, color: "yellow", bold: true },
           { text: `\n${block.details}`, color: "muted" },
         ]);
         break;
+      }
       case "callout":
         out.push([{ text: block.icon, block: "callout", color: block.color }, ...inline(block.text)]);
         break;

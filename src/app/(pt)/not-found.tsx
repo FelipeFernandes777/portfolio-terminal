@@ -6,7 +6,7 @@ export default function NotFound() {
       <div className="window notfound">
         <div className="screen">
           <div className="line">
-            <span className="c-red">✖ zsh: no such file or directory</span>
+            <span className="c-red">✖ 404 · Página não encontrada / Page not found</span>
           </div>
           <div className="line">&nbsp;</div>
           <div className="line">
@@ -14,6 +14,8 @@ export default function NotFound() {
             <Link href="/" className="seg c-blue u clickable">
               cd ~
             </Link>
+            {" · "}
+            <Link lang="en" href="/en/" className="seg c-blue u clickable">English</Link>
           </div>
         </div>
       </div>

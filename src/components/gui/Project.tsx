@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { projectLabels } from "@/config/profile";
+import { useLanguage } from "@/i18n/client";
 import { mdTitle } from "@/terminal/markdown";
 import type { DirNode, Path } from "@/terminal/types";
 import { Markdown } from "./Markdown";
@@ -13,6 +13,8 @@ interface Props {
 }
 
 export function Project({ project, source, open, onToggle, openTerminal }: Props) {
+  const { t } = useLanguage();
+  const labels: Record<string, string> = t.projects;
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
   const id = `projeto-${encodeURIComponent(project.name)}`;
@@ -33,7 +35,7 @@ export function Project({ project, source, open, onToggle, openTerminal }: Props
   return (
     <>
       <div className="gui-card">
-        <p className="gui-label">{projectLabels[project.name] ?? "Projeto"}</p>
+        <p className="gui-label">{labels[project.name] ?? t.project}</p>
         <h3>
           <button
             ref={trigger}
@@ -50,7 +52,7 @@ export function Project({ project, source, open, onToggle, openTerminal }: Props
         <button
           type="button"
           className="gui-command"
-          title={`Abrir no terminal: ${command}`}
+          title={`${t.openTerminal} — ${command}`}
           onClick={() => openTerminal(path)}
         >
           $ {command}
@@ -66,7 +68,7 @@ export function Project({ project, source, open, onToggle, openTerminal }: Props
       >
         {open && (
           <>
-            <button type="button" className="gui-close" onClick={close}>Fechar projeto</button>
+            <button type="button" className="gui-close" onClick={close}>{t.closeProject}</button>
             <Markdown source={source} headingOffset={2} onCommand={(cmd) => openTerminal(path, cmd)} />
           </>
         )}

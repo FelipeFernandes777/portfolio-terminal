@@ -1,0 +1,4 @@
+{
+  "description": "Staging on Amazon EKS · Prometheus, Grafana and filtered logs",
+  "order": 3
+}

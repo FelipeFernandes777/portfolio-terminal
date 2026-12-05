@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { metadataBase } from "@/lib/metadata";
+import { htmlLang, type Lang } from "@/i18n/locale";
 import "./globals.css";
 
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-mono", display: "swap" });
@@ -15,9 +16,9 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export function SiteLayout({ children, lang }: { children: React.ReactNode; lang: Lang }) {
   return (
-    <html lang="pt-BR" className={`${mono.variable} ${sans.variable}`}>
+    <html lang={htmlLang(lang)} className={`${mono.variable} ${sans.variable}`}>
       <body>{children}</body>
     </html>
   );

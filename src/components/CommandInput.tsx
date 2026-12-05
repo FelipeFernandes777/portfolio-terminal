@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/client";
 import { useState, type KeyboardEvent, type RefObject } from "react";
 import { completePrompt, ghostText, optionValue, type Completion, type PromptState } from "../terminal/completion";
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function CommandInput({ inputRef, prompt, completion, busy, onChange, onKeyDown }: Props) {
+  const { t } = useLanguage();
   const [caret, setCaret] = useState<number | null>(null);
   const { value, menu } = prompt;
   const position = busy || caret === null ? value.length : Math.min(caret, value.length);
@@ -63,13 +65,13 @@ export function CommandInput({ inputRef, prompt, completion, busy, onChange, onK
               setCaret(index === value.length ? null : index);
             }}
             onKeyDown={handleKey}
-            aria-label="Digite um comando"
+            aria-label={t.input}
             role="combobox"
             aria-autocomplete="both"
             aria-expanded={!!menu}
             aria-controls={menu ? "complementos" : undefined}
             aria-activedescendant={menu && menu.index >= 0 ? `opcao-${menu.index}` : undefined}
-            aria-description={ghost.trim() ? `Sugestão: ${value}${ghost}. Use a seta direita ou Tab para aceitar.` : undefined}
+            aria-description={ghost.trim() ? `${t.suggestion} — ${value}${ghost}. ${t.accept}` : undefined}
             autoCapitalize="off"
             autoCorrect="off"
             autoComplete="off"
@@ -81,7 +83,7 @@ export function CommandInput({ inputRef, prompt, completion, busy, onChange, onK
           <button
             type="button"
             className="prompt-tab"
-            aria-label="Tab, completar ou avançar"
+            aria-label={t.tab}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
               apply("Tab");
@@ -93,7 +95,7 @@ export function CommandInput({ inputRef, prompt, completion, busy, onChange, onK
         )}
       </div>
       {menu && (
-        <div id="complementos" className="completion-options" role="listbox" aria-label="Opções do comando">
+        <div id="complementos" className="completion-options" role="listbox" aria-label={t.options}>
           {menu.options.map((option, index) => (
             <button
               key={option}

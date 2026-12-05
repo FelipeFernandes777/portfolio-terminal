@@ -110,7 +110,7 @@ body {
   height: 40px;
   flex: none;
   display: grid;
-  grid-template-columns: 160px 1fr 160px;
+  grid-template-columns: 200px minmax(0, 1fr) 200px;
   align-items: center;
   padding: 0 16px;
   background: var(--term-titlebar);
@@ -157,6 +157,59 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.title-actions,
+.gui-nav-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 8px;
+}
+
+.language-switch {
+  display: inline-flex;
+  align-items: center;
+  font: 12px/1 var(--mono);
+  color: var(--term-muted);
+}
+
+.gui .language-switch { color: var(--doc-muted); }
+
+.language-switch button {
+  padding: 9px 6px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.language-switch button + button {
+  position: relative;
+  margin-left: 1px;
+}
+
+.language-switch button + button::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 30%;
+  height: 40%;
+  border-left: 1px solid currentColor;
+}
+
+.language-switch button:is(:hover, [aria-pressed="true"]) {
+  color: var(--term-cyan);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.gui .language-switch button:is(:hover, [aria-pressed="true"]) { color: var(--doc-accent); }
+
+.language-switch button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }
 
 .visual-btn {
@@ -722,7 +775,7 @@ button.clickable:not(.u) {
     border: 0;
   }
   .titlebar {
-    grid-template-columns: 64px 1fr 64px;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
     padding-top: env(safe-area-inset-top);
     height: calc(40px + env(safe-area-inset-top));
   }
@@ -1106,6 +1159,12 @@ body:has(.mode-gui) {
   margin-top: 1em;
 }
 
+.translation-label {
+  border-top: 1px solid var(--doc-line);
+  padding-top: 1em;
+  color: var(--doc-muted);
+}
+
 .gui-recommendation figcaption {
   display: grid;
   justify-items: start;
@@ -1202,7 +1261,7 @@ body:has(.mode-gui) {
   }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1120px) {
   .gui-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1247,11 +1306,14 @@ body:has(.mode-gui) {
   }
 }
 
-@media (max-width: 620px) {
+@media (max-width: 700px) {
+  .gui-nav { gap: 12px 6px; }
+  .gui-back { padding-inline: 8px; }
+  .gui-nav-actions { gap: 3px; }
   .gui-links {
     display: grid;
     grid-template-columns: repeat(3, auto);
-    row-gap: 0;
+    gap: 0 8px;
   }
 
   .gui-grid {

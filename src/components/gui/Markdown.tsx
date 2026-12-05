@@ -1,5 +1,6 @@
+import { useLanguage } from "@/i18n/client";
 import { Fragment, type ReactNode } from "react";
-import { diagramLine, inline, parseBlocks, type Quote } from "@/terminal/markdown";
+import { diagramLine, inline, parseBlocks, translationMarker, type Quote } from "@/terminal/markdown";
 import { Screenshot } from "../Screenshot";
 import { Badge, BarRow } from "../MarkdownParts";
 
@@ -14,15 +15,14 @@ const pending = /^\s*\[(pendente|a escrever|todo)\]/i;
 const listItem = /^\s*([-*]|\d+\.)\s+(.*)$/;
 const headings = ["h1", "h2", "h3", "h4", "h5", "h6"] as const;
 
+function CommandButton({ cmd, text, onCommand }: { cmd: string; text: string; onCommand: Props["onCommand"] }) {
+  const { t } = useLanguage();
+  return <button type="button" title={`${t.openTerminal} — ${cmd}`} onClick={() => onCommand(cmd)}>{text}</button>;
+}
+
 function renderInline(text: string, onCommand: Props["onCommand"]) {
   return inline(text).map(({ text, cmd, href, bold, italic, badge, color }, i) => {
-    if (cmd) {
-      return (
-        <button key={i} type="button" title={`Executar no terminal: ${cmd}`} onClick={() => onCommand(cmd)}>
-          {text}
-        </button>
-      );
-    }
+    if (cmd) return <CommandButton key={i} cmd={cmd} text={text} onCommand={onCommand} />;
     if (href) return <a key={i} href={href}>{text}</a>;
     if (badge) return <Badge key={i} text={text} color={color} />;
     if (italic) return <em key={i}>{text}</em>;
@@ -41,16 +41,18 @@ export function QuoteCard({ quote, linkedin, onCommand }: {
   linkedin?: string;
   onCommand: Props["onCommand"];
 }) {
+  const { t } = useLanguage();
+  const translated = quote.paragraphs.indexOf(translationMarker);
   return (
     <figure className="gui-recommendation">
       <span className="block-icon" aria-hidden="true">“</span>
       <blockquote cite={linkedin}>
-        {quote.paragraphs.map((paragraph, i) => <p key={i}>{renderInline(paragraph, onCommand)}</p>)}
+        {quote.paragraphs.map((paragraph, i) => <p key={i} lang={i < translated ? "pt-BR" : undefined} className={i === translated ? "translation-label" : undefined}>{renderInline(paragraph, onCommand)}</p>)}
       </blockquote>
       <figcaption>
         <strong>— {quote.name}</strong>
         <span className="gui-muted">{quote.details}</span>
-        {linkedin && <a href={linkedin} aria-label={`Ver indicação de ${quote.name} no LinkedIn`}>Ver no LinkedIn ↗</a>}
+        {linkedin && <a href={linkedin} aria-label={`${t.linkedin} — ${quote.name}`}>{t.linkedin} ↗</a>}
       </figcaption>
     </figure>
   );
@@ -117,7 +119,8 @@ function textBlocks(lines: string[], onCommand: Props["onCommand"], headingOffse
 }
 
 export function Markdown({ source, onCommand, headingOffset = 0 }: Props) {
-  const blocks = parseBlocks(source);
+  const { lang } = useLanguage();
+  const blocks = parseBlocks(source, lang);
   const linkedin = blocks.some((block) => block.kind === "quote") ? linkedinSource(source) : undefined;
   return (
     <div className="gui-markdown">

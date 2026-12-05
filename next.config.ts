@@ -4,6 +4,8 @@ import type { NextConfig } from "next";
 // que pode ir para Vercel, GitHub Pages ou qualquer CDN.
 const nextConfig: NextConfig = {
   output: "export",
+  // Os layouts PT e EN compartilham uma única página de erro estática.
+  experimental: { globalNotFound: true },
   trailingSlash: true,
   images: { unoptimized: true },
 };

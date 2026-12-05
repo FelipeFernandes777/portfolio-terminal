@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { profile } from "@/config/profile";
+import { switchLanguage, useLanguage } from "@/i18n/client";
+import { localPath, localizedUrl } from "@/i18n/locale";
 import { bannerLines, complete, errorLine, helpLines, runCommand, successLine, suggestionsFor, type Ctx } from "@/terminal/commands";
-import { getDir, pathLabel, pathUrl, urlToPath } from "@/terminal/fs";
+import { getDir, pathLabel } from "@/terminal/fs";
 import type { DirNode, Line, Mode, Path } from "@/terminal/types";
 import type { PromptState } from "@/terminal/completion";
 import { CommandInput } from "./CommandInput";
@@ -22,18 +23,13 @@ interface Props {
   onModeChange: (m: Mode) => void;
 }
 
-const CONTACT_STEPS = [
-  { key: "nome", q: "Seu nome:" },
-  { key: "email", q: "Seu e-mail:" },
-  { key: "mensagem", q: "Mensagem:" },
-] as const;
-
 const BOOT_KEY = "portfolio:booted";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const prefersReducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const finePointer = () => typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches;
 
 function Prompt({ cwd }: { cwd: Path }) {
+  const { profile } = useLanguage();
   return (
     <span className="prompt">
       <span className="c-green">
@@ -47,6 +43,10 @@ function Prompt({ cwd }: { cwd: Path }) {
 }
 
 export function Terminal({ root, onModeChange }: Props) {
+  const { lang, t, profile } = useLanguage();
+  const steps = useMemo(() => (["nome", "email", "mensagem"] as const).map((key) => ({
+    key, q: t.questions[key] + ":",
+  })), [t]);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [cwd, setCwd] = useState<Path>([]);
   const [prompt, setPrompt] = useState<PromptState>({ value: "", menu: null });
@@ -78,8 +78,8 @@ export function Terminal({ root, onModeChange }: Props) {
   const pushLines = useCallback((lines: Line[]) => push({ kind: "output", lines }), [push]);
 
   const ctx = useCallback(
-    (): Ctx => ({ root, cwd: cwdRef.current, prevCwd: prevCwdRef.current, history: historyRef.current, profile }),
-    [root],
+    (): Ctx => ({ root, cwd: cwdRef.current, prevCwd: prevCwdRef.current, history: historyRef.current, profile, lang }),
+    [root, profile, lang],
   );
 
   const changeDir = useCallback(
@@ -89,12 +89,12 @@ export function Terminal({ root, onModeChange }: Props) {
       setCwd(path);
       setPrompt((current) => current.menu ? { value: current.value, menu: null } : current);
       if (updateUrl) {
-        const url = pathUrl(path);
+        const url = localizedUrl(path, lang);
         if (window.location.pathname !== url) window.history.pushState({ path }, "", url);
       }
       document.title = path.length ? `${pathLabel(path)} — ${profile.name}` : `${profile.name} — ${profile.role}`;
     },
-    [],
+    [lang, profile],
   );
 
   const openHref = useCallback(({ href, download }: { href: string; download?: boolean }) => {
@@ -115,48 +115,48 @@ export function Terminal({ root, onModeChange }: Props) {
     contactRef.current = { step: 0, data: {} };
     setContactStep(0);
     pushLines([
-      [{ text: "Vamos lá: 3 perguntas rápidas. ", color: "muted" }, { text: "(Ctrl+C cancela)", color: "muted" }],
+      [{ text: t.contactStart, color: "muted" }, { text: t.cancelHint, color: "muted" }],
     ]);
-  }, [pushLines]);
+  }, [pushLines, t]);
 
   const cancelContact = useCallback(() => {
     if (!contactRef.current) return false;
     contactRef.current = null;
     setContactStep(null);
-    pushLines([[{ text: "contato cancelado.", color: "muted" }]]);
+    pushLines([[{ text: t.cancelled, color: "muted" }]]);
     return true;
-  }, [pushLines]);
+  }, [pushLines, t]);
 
   const answerContact = useCallback(
     (raw: string) => {
       const state = contactRef.current;
       if (!state) return;
-      const step = CONTACT_STEPS[state.step];
+      const step = steps[state.step];
       const value = raw.trim();
       push({ kind: "prompt", cwd: cwdRef.current, input: raw, label: `? ${step.q}` });
-      if (!value) return pushLines([errorLine("Esse campo é obrigatório.")]);
+      if (!value) return pushLines([errorLine(t.required)]);
       if (step.key === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
-        return pushLines([errorLine("Confira o endereço de e-mail e tente de novo.")]);
+        return pushLines([errorLine(t.invalidEmail)]);
       state.data[step.key] = value;
       state.step++;
-      if (state.step < CONTACT_STEPS.length) {
+      if (state.step < steps.length) {
         setContactStep(state.step);
         return;
       }
       const { nome, email, mensagem } = state.data;
       contactRef.current = null;
       setContactStep(null);
-      const subject = `Contato pelo portfólio — ${nome}`;
+      const subject = `${t.subject} — ${nome}`;
       const body = `${mensagem}\n\n${nome}\n${email}`;
       const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       pushLines([
         [],
-        successLine("Mensagem pronta. Confira e envie no seu app de e-mail."),
-        [{ text: "Se não abrir, escreva direto para ", color: "muted" }, { text: profile.email, color: "cyan", underline: true, href: mailto }],
+        successLine(t.ready),
+        [{ text: t.fallback, color: "muted" }, { text: profile.email, color: "cyan", underline: true, href: mailto }],
       ]);
       setTimeout(() => openHref({ href: mailto }), 600);
     },
-    [push, pushLines, openHref],
+    [push, pushLines, openHref, t, steps, profile],
   );
 
   // ---------- execução ----------
@@ -169,6 +169,7 @@ export function Terminal({ root, onModeChange }: Props) {
       if (trimmed) historyRef.current.push(trimmed);
       histIdxRef.current = null;
       const res = runCommand(raw, ctx());
+      if (res.lang) switchLanguage(res.lang);
       if (res.clear) setEntries([]);
       // No boot, o banner já mostrou o cargo e a stack logo acima de whoami.
       if (res.lines?.length) pushLines(afterBanner ? res.lines.filter((line) => line[0]?.block !== "profile") : res.lines);
@@ -183,11 +184,11 @@ export function Terminal({ root, onModeChange }: Props) {
         errorsRef.current++;
         if (errorsRef.current >= 2) {
           errorsRef.current = 0;
-          pushLines([[], [{ text: "Duas tentativas sem sucesso. Aqui vai uma ajuda:", color: "muted" }], [], ...helpLines()]);
+          pushLines([[], [{ text: t.twoErrors, color: "muted" }], [], ...helpLines(lang)]);
         }
       } else if (trimmed) errorsRef.current = 0;
     },
-    [answerContact, push, pushLines, ctx, changeDir, openHref, startContact, onModeChange],
+    [answerContact, push, pushLines, ctx, changeDir, openHref, startContact, onModeChange, lang, t],
   );
 
   const setBusyState = (v: boolean) => {
@@ -234,7 +235,7 @@ export function Terminal({ root, onModeChange }: Props) {
       try {
         if (sessionStorage.getItem(BOOT_KEY)) skipRef.current = true;
       } catch {}
-      const target = urlToPath(window.location.pathname);
+      const target = localPath(window.location.pathname);
       const deep = target.length > 0 && !!getDir(root, target);
       const command = window.history.state?.terminalCommand;
       if (typeof command === "string") {
@@ -264,12 +265,12 @@ export function Terminal({ root, onModeChange }: Props) {
         await typeAndRun("ls");
         await pause(100);
         pushLines([[
-          { text: "Dica", color: "cyan", bold: true, block: "tip" },
-          { text: "Digite " },
+          { text: t.tip, color: "cyan", bold: true, block: "tip" },
+          { text: t.type },
           { text: "help", color: "yellow", underline: true, cmd: "help" },
-          { text: " para ver os comandos, " },
+          { text: t.see + ", " },
           { text: "gui", color: "yellow", underline: true, cmd: "gui" },
-          { text: " para abrir o modo visual ou clique em qualquer item sublinhado." },
+          { text: t.tipGui },
         ]]);
       }
       try {
@@ -286,7 +287,7 @@ export function Terminal({ root, onModeChange }: Props) {
   // botão voltar/avançar do navegador
   useEffect(() => {
     const onPop = () => {
-      const p = urlToPath(window.location.pathname);
+      const p = localPath(window.location.pathname);
       if (!getDir(root, p)) return;
       push({ kind: "prompt", cwd: cwdRef.current, input: `cd ${pathLabel(p)}` });
       changeDir(p, false);
@@ -347,7 +348,7 @@ export function Terminal({ root, onModeChange }: Props) {
     }
     if (e.ctrlKey && e.key.toLowerCase() === "c") {
       e.preventDefault();
-      push({ kind: "prompt", cwd: cwdRef.current, input: input + "^C", label: contactRef.current ? `? ${CONTACT_STEPS[contactRef.current.step].q}` : undefined });
+      push({ kind: "prompt", cwd: cwdRef.current, input: input + "^C", label: contactRef.current ? `? ${steps[contactRef.current.step].q}` : undefined });
       setInput("");
       cancelContact();
     }
@@ -365,7 +366,7 @@ export function Terminal({ root, onModeChange }: Props) {
   return (
     <div className="window" onClick={focusInput}>
       <TitleBar title={title} onVisual={() => onModeChange("gui")} onClose={() => typeAndRun("exit", { fromClick: true })} />
-      <div className="screen" ref={screenRef} role="log" aria-label="Saída do terminal">
+      <div className="screen" ref={screenRef} role="log" aria-label={t.output}>
         {entries.map((e) =>
           e.kind === "prompt" ? (
             <div key={e.id} className="line prompt-line">
@@ -381,7 +382,7 @@ export function Terminal({ root, onModeChange }: Props) {
           ),
         )}
         <div className="line prompt-line current">
-          {contactStep !== null ? <span className="c-cyan">? {CONTACT_STEPS[contactStep].q} </span> : <Prompt cwd={cwd} />}
+          {contactStep !== null ? <span className="c-cyan">? {steps[contactStep].q} </span> : <Prompt cwd={cwd} />}
           <CommandInput
             inputRef={inputRef}
             prompt={prompt}

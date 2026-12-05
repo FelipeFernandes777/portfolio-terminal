@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/client";
 import { useId, useState } from "react";
 import type { TimelineItem } from "@/config/profile";
 import { getNode } from "@/terminal/fs";
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function Experience({ item, root, onCommand }: Props) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const id = useId();
   const file = item.file && getNode(root, ["experiencia", item.file]);
@@ -28,8 +30,8 @@ export function Experience({ item, root, onCommand }: Props) {
             aria-controls={id}
             onClick={() => setOpen(!open)}
           >
-            {open ? "Ocultar detalhes" : "Ver detalhes"}
-            <span className="sr-only"> de {item.year}</span>
+            {open ? t.hide : t.show}
+            <span className="sr-only"> — {item.year}</span>
           </button>
           <div id={id} hidden={!open} className="gui-experience-details">
             {open && <Markdown source={file.content} headingOffset={2} onCommand={onCommand} />}

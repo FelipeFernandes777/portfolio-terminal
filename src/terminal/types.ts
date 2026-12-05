@@ -7,6 +7,7 @@ export interface Seg {
   bold?: boolean;
   underline?: boolean;
   italic?: boolean;
+  lang?: "pt-BR";
   badge?: boolean;
   /** O primeiro trecho pode indicar como apresentar o conjunto da linha. */
   src?: string;
