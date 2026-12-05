@@ -9,7 +9,7 @@ export interface Seg {
   italic?: boolean;
   badge?: boolean;
   /** O primeiro trecho pode indicar como apresentar o conjunto da linha. */
-  block?: "quote" | "callout" | "bar";
+  block?: "quote" | "callout" | "bar" | "title" | "banner" | "profile" | "tip";
   /** Clicar no trecho digita e executa este comando. */
   cmd?: string;
   /** Clicar abre este link. */

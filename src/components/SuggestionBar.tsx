@@ -6,6 +6,13 @@ interface Props {
   onRun: (cmd: string) => void;
 }
 
+function iconFor(cmd: string) {
+  if (cmd.startsWith("cd ")) return "📁";
+  if (cmd.startsWith("cat ")) return "📄";
+  if (cmd.startsWith("open ")) return "↗";
+  return "⚙";
+}
+
 export function SuggestionBar({ items, disabled, onRun }: Props) {
   return (
     <nav className="suggestions" aria-label="Comandos sugeridos">
@@ -23,7 +30,7 @@ export function SuggestionBar({ items, disabled, onRun }: Props) {
               onRun(cmd);
             }}
           >
-            {cmd}
+            <span aria-hidden="true">{iconFor(cmd)}</span> {cmd}
           </button>
         ))}
       </div>

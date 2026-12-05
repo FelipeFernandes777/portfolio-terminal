@@ -40,15 +40,50 @@ export function SegView({ seg, onCommand }: { seg: Seg; onCommand: (cmd: string)
   return <span className={cls(seg)}>{seg.text}</span>;
 }
 
+function Banner({ art, label }: { art: string; label: string }) {
+  const rows = art.split("\n");
+  return (
+    <div role="img" aria-label={label}>
+      <strong className="banner-compact">{label}</strong>
+      <div className="banner-art" aria-hidden="true">
+        {rows.map((row, i) => {
+          const position = i / Math.max(1, rows.length - 1);
+          const end = position < 0.5 ? "cyan" : "purple";
+          const weight = Math.abs(position * 2 - 1) * 100;
+          const color = `color-mix(in srgb, var(--term-${end}) ${weight}%, var(--term-blue))`;
+          return <span key={i} style={{ color, animationDelay: `${i * 45}ms` }}>{row}</span>;
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function LineView({ line, onCommand, delay = 0 }: Props) {
   const style: CSSProperties | undefined = delay ? { animationDelay: `${delay}ms` } : undefined;
   const block = line[0]?.block;
   const extra = block === "callout" ? `callout tone-${line[0].color}` : block ? `term-${block}` : "";
-  return (
-    <div className={`line reveal ${extra}`} style={style}>
-      {block === "bar" ? (
-        <BarRow label={line[0].text} color={line[1].color} value={line[2].text}>{line[1].text}</BarRow>
-      ) : line.length ? line.map((s, i) => <SegView key={i} seg={s} onCommand={onCommand} />) : " "}
-    </div>
-  );
+  const segments = (items: Line) => items.map((seg, i) => <SegView key={i} seg={seg} onCommand={onCommand} />);
+
+  function content() {
+    switch (block) {
+      case "banner":
+        return <Banner art={line[0].text} label={line[1].text} />;
+      case "bar":
+        return <BarRow label={line[0].text} color={line[1].color} value={line[2].text}>{line[1].text}</BarRow>;
+      case "title":
+        return <>{segments([line[0]])}<span className="title-rule" aria-hidden="true">{line[1].text}</span></>;
+      case "tip":
+        return (
+          <div role="note" aria-label={line[0].text}>
+            <div className="tip-edge" aria-hidden="true">╭─ <strong>{line[0].text}</strong> <span />╮</div>
+            <div className="tip-body">{segments(line.slice(1))}</div>
+            <div className="tip-edge" aria-hidden="true">╰<span />╯</div>
+          </div>
+        );
+      default:
+        return line.length ? segments(line) : " ";
+    }
+  }
+
+  return <div className={`line reveal ${extra}`} style={style}>{content()}</div>;
 }

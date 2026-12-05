@@ -6,7 +6,7 @@ export default function NotFound() {
       <div className="window notfound">
         <div className="screen">
           <div className="line">
-            <span className="c-red">zsh: no such file or directory</span>
+            <span className="c-red">✖ zsh: no such file or directory</span>
           </div>
           <div className="line">&nbsp;</div>
           <div className="line">

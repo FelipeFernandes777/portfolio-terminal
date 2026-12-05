@@ -3,9 +3,10 @@ import { inline, mdToLines, parseBlocks } from "../markdown";
 
 describe("mdToLines", () => {
   it("destaca títulos e remove somente as linhas vazias finais", () => {
-    expect(mdToLines("# Projeto\r\n\r\n### Resultado\r\n\r\n")).toEqual([
-      [{ text: "# Projeto", color: "purple", bold: true }],
+    expect(mdToLines("# Indicações\r\n\r\n## Cases\r\n### Resultado\r\n\r\n")).toEqual([
+      [{ text: "Indicações", color: "purple", bold: true, block: "title" }, { text: "━━━━━━━━━━", color: "purple" }],
       [],
+      [{ text: "▸ Cases", color: "cyan", bold: true }],
       [{ text: "### Resultado", color: "purple", bold: true }],
     ]);
   });

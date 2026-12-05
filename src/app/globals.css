@@ -6,7 +6,7 @@
   --term-border: #2a3140;
   --term-selection: #1f2937;
   --term-text: #d6deeb;
-  --term-muted: #6b7689;
+  --term-muted: #8894a6;
   --term-green: #7ee787;
   --term-blue: #79c0ff;
   --term-yellow: #e3b341;
@@ -221,6 +221,77 @@ body {
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
+}
+
+.term-banner {
+  margin: 0.85em 0 1em;
+}
+
+.banner-art {
+  white-space: pre;
+  font: 16px/1 Menlo, monospace;
+}
+
+.banner-art > span {
+  display: block;
+  animation: line-in 160ms ease-out both;
+}
+
+.banner-compact {
+  display: none;
+  font-size: 1.6em;
+  line-height: 1.25;
+  color: var(--term-cyan);
+}
+
+@media (width < 480px) {
+  .banner-art { display: none; }
+  .banner-compact { display: block; }
+}
+
+.term-profile {
+  margin: 0.4em 0 0.8em;
+  line-height: 1.9;
+}
+
+.title-rule {
+  display: block;
+  overflow: hidden;
+  white-space: pre;
+  color: var(--term-purple);
+  font-family: Menlo, monospace;
+  line-height: 0.8;
+}
+
+.term-tip {
+  width: fit-content;
+  max-width: min(100%, 68ch);
+  margin: 0.75em 0;
+  --frame: color-mix(in srgb, var(--term-cyan) 68%, var(--term-border));
+}
+
+.tip-edge {
+  display: flex;
+  align-items: center;
+  color: var(--frame);
+  font-family: Menlo, monospace;
+  line-height: 1;
+}
+
+.tip-edge strong {
+  padding-inline: 0.6ch;
+  color: var(--term-cyan);
+}
+
+.tip-edge span {
+  flex: 1;
+  border-top: 1px solid;
+}
+
+.tip-body {
+  margin: 0 0.3em;
+  padding: 0.15em 1.25ch;
+  border-inline: 1px solid var(--frame);
 }
 
 .badge {
@@ -508,6 +579,13 @@ button.clickable:not(.u) {
   animation: chip-in 320ms ease-out both;
   transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s, color 0.15s;
 }
+.chip span {
+  display: inline-block;
+  margin-right: 0.18em;
+  font-size: 1.12em;
+  color: var(--term-text);
+}
+
 .chip:hover:not(:disabled),
 .chip:focus-visible {
   border-color: var(--term-blue);
@@ -1078,6 +1156,8 @@ body:has(.mode-gui) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .screen { scroll-behavior: auto; }
+  .cursor { animation: none; }
   *,
   *::before,
   *::after {

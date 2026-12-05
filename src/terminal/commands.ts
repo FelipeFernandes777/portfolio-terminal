@@ -1,9 +1,10 @@
+import { banner } from "../config/banner";
 import type { Profile } from "@/config/profile";
 import { matchCompletion, type Completion } from "./completion";
 import { getDir, getNode, pathLabel, relativePath, resolvePath, sortedChildren } from "./fs";
-import { mdToLines } from "./markdown";
+import { badge, mdToLines } from "./markdown";
 import { closest } from "./suggest";
-import type { DirNode, FsNode, Line, Mode, Path, Seg } from "./types";
+import type { DirNode, FsNode, Line, LinkNode, Mode, Path, Seg } from "./types";
 
 export interface Ctx {
   root: DirNode;
@@ -35,7 +36,34 @@ interface Command {
 }
 
 const pad = (s: string, n: number) => s + " ".repeat(Math.max(1, n - s.length));
-const err = (text: string, extra: Line[] = []): Result => ({ error: true, lines: [[{ text, color: "red" }], ...extra] });
+export const errorLine = (text: string): Line => [{ text: `✖ ${text}`, color: "red" }];
+export const successLine = (text: string): Line => [{ text: `✔ ${text}`, color: "green", bold: true }];
+const err = (text: string, extra: Line[] = []): Result => ({ error: true, lines: [errorLine(text), ...extra] });
+
+function openLink(node: LinkNode): Result {
+  return {
+    open: { href: node.href, download: node.download },
+    lines: [node.download
+      ? successLine(`Download de ${node.name} solicitado.`)
+      : [{ text: `abrindo ${node.href}…`, color: "muted" }]],
+  };
+}
+
+function profileLine(profile: Profile): Line {
+  const line: Line = [{ text: profile.role, color: "yellow", bold: true, block: "profile" }];
+  for (const tech of profile.stack) {
+    line.push({ text: line.length === 1 ? "\n" : " " }, badge(tech));
+  }
+  return line;
+}
+
+export function bannerLines(profile: Profile): Line[] {
+  return [
+    [{ text: banner.join("\n"), block: "banner" }, { text: `${profile.user}@${profile.host}` }],
+    profileLine(profile),
+  ];
+}
+
 const didYouMean = (cmd: string): Line => [
   { text: "→ você quis dizer ", color: "muted" },
   { text: cmd, color: "blue", underline: true, cmd },
@@ -203,7 +231,7 @@ export const COMMANDS: Command[] = [
           const readme = node.children.find((c) => c.name === "README.md");
           return err(`cat: ${a}: Is a directory`, [didYouMean(readme ? `cat ${rel}/README.md` : `ls ${rel}`)]);
         }
-        if (node.type === "link") return { open: { href: node.href, download: node.download }, lines: [[{ text: `abrindo ${node.name}…`, color: "muted" }]] };
+        if (node.type === "link") return openLink(node);
         if (lines.length) lines.push([]);
         lines.push(...catNode(node));
       }
@@ -224,10 +252,7 @@ export const COMMANDS: Command[] = [
       if (!node) return notFound("open", args[0], ctx, "any");
       if (node.type === "dir") return { cwd: path };
       if (node.type === "file") return { lines: catNode(node) };
-      return {
-        open: { href: node.href, download: node.download },
-        lines: [[{ text: node.download ? `baixando ${node.name}…` : `abrindo ${node.href}…`, color: "muted" }]],
-      };
+      return openLink(node);
     },
   },
   {
@@ -258,18 +283,21 @@ export const COMMANDS: Command[] = [
     },
   },
   {
+    name: "banner",
+    usage: "banner",
+    summary: "mostra a apresentação e a stack do Felipe",
+    group: "info",
+    run: (_a, { profile }) => ({ lines: bannerLines(profile) }),
+  },
+  {
     name: "whoami",
     usage: "whoami",
     summary: "quem é o Felipe",
     group: "info",
     run: (_a, { profile }) => ({
       lines: [
-        [
-          { text: profile.name, color: "text", bold: true },
-          { text: "  ·  ", color: "muted" },
-          { text: profile.role, color: "yellow" },
-        ],
-        [{ text: profile.stack.join(" · "), color: "cyan" }],
+        [{ text: profile.name, color: "text", bold: true }],
+        profileLine(profile),
         [{ text: `${profile.location} · ${profile.availability}`, color: "muted" }],
       ],
     }),
@@ -321,7 +349,7 @@ export const COMMANDS: Command[] = [
     summary: "a trajetória do Felipe em commits",
     group: "extra",
     run(args, { profile }) {
-      if (args[0] !== "log") return { lines: [[{ text: "git: aqui só o ", color: "muted" }, { text: "git log", color: "blue", underline: true, cmd: "git log --oneline" }, { text: " funciona 😉", color: "muted" }]] };
+      if (args[0] !== "log") return { error: true, lines: [[...errorLine("git: aqui só o "), { text: "git log", color: "blue", underline: true, cmd: "git log --oneline" }, { text: " funciona 😉", color: "muted" }]] };
       return {
         lines: profile.timeline.map((t) => {
           const l: Line = [{ text: t.hash + " ", color: "yellow" }];
@@ -339,7 +367,7 @@ export const COMMANDS: Command[] = [
     group: "extra",
     run(args, { profile }) {
       if (args[0] !== "get" || !args[1]?.startsWith("pod")) {
-        return { lines: [[{ text: "tente ", color: "muted" }, { text: "kubectl get pods", color: "blue", underline: true, cmd: "kubectl get pods" }]] };
+        return { error: true, lines: [[...errorLine("tente "), { text: "kubectl get pods", color: "blue", underline: true, cmd: "kubectl get pods" }]] };
       }
       return {
         lines: [
@@ -380,7 +408,7 @@ export const COMMANDS: Command[] = [
     summary: "",
     group: "extra",
     hidden: true,
-    run: (_a, { profile }) => ({ error: false, lines: [[{ text: `${profile.user} is not in the sudoers file. This incident will be reported. 😉`, color: "red" }]] }),
+    run: (_a, { profile }) => ({ error: false, lines: [errorLine(`${profile.user} is not in the sudoers file. This incident will be reported. 😉`)] }),
   },
   {
     name: "exit",

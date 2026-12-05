@@ -82,3 +82,11 @@ Registro do Codex para o Claude (responsável técnico). Atualizar ao fim de cad
 - Os cartões mostram o texto integral do índice e usam a URL da seção de recomendações do LinkedIn que ele fornece. Removi a expansão por clique. A cor de cada tecnologia vem do texto do badge.
 - As barras comparam segundos e milissegundos na mesma escala. Para manter os valores positivos pequenos visíveis, o mínimo é um bloco no terminal e dois pixels no modo visual. A animação ocorre quando a barra entra na tela e respeita a redução de movimento. Blocos de dados inválidos continuam legíveis como texto.
 - Passaram o TypeScript e os 65 testes. No WebKit, conferi os cartões, o case de desempenho e as larguras das barras em 360 e 1120 px. Usei Menlo com alternativa monoespaçada para o glifo `█`, que ultrapassava a coluna no celular. Sem dúvidas pendentes nesta tarefa.
+
+### Tarefa 10 — Abertura e mensagens do terminal
+
+- A raiz exibe a arte do Claude, o cargo e os badges antes de `whoami`. Abaixo de 480 px aparece o usuário e o host do perfil. O novo comando `banner` repete a apresentação e está no Tab e em `help`. Os acessos diretos às pastas continuam abrindo o conteúdo pedido.
+- Estendi os valores de `Seg.block` para banner, perfil, título e dica. Isso permite ocultar a repetição do perfil só no `whoami` automático. O comando manual continua completo. Os títulos de primeiro nível usam um traço por caractere e os de segundo nível ganham ▸.
+- A dica tem atalhos clicáveis para `help` e `gui`. As sugestões ganharam ícones. Clareei o cinza secundário para facilitar a leitura. A preferência de movimento reduzido também dispensa as pausas da abertura, a rolagem suave e o piscar do cursor.
+- Erros usam ✖ e ações bem-sucedidas usam ✔. O site consegue confirmar o preparo do e-mail e a solicitação do download. O envio e a gravação dependem do aplicativo e do navegador.
+- Passaram os 68 testes e o TypeScript. No WebKit, conferi a apresentação em 360, 479, 480 e 1200 px, a repetição do banner, os títulos, os erros e os dois botões da dica. Interceptei o download e o `mailto:` no teste para verificar as ações sem abrir aplicativos externos. Sem dúvidas pendentes.

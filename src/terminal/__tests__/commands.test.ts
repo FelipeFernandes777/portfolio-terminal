@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { banner } from "../../config/banner";
 import { profile } from "../../config/profile";
 import { complete, runCommand, suggestionsFor, type Ctx } from "../commands";
 import type { DirNode, Path } from "../types";
@@ -31,6 +32,23 @@ function context(cwd: Path = []): Ctx {
 }
 
 describe("runCommand", () => {
+  it("banner reapresenta a arte, o usuário, o cargo e as tecnologias do perfil", () => {
+    const ctx = context();
+    const [art, summary] = runCommand("banner", ctx).lines!;
+    expect(art).toEqual([{ text: banner.join("\n"), block: "banner" }, { text: `${profile.user}@${profile.host}` }]);
+    expect(summary[0].text).toBe(profile.role);
+    expect(summary.filter((seg) => seg.badge).map((seg) => seg.text)).toEqual(profile.stack);
+    expect(runCommand("whoami", ctx).lines).toContainEqual(summary);
+    expect(runCommand("help", ctx).lines?.flat().some((seg) => seg.cmd === "banner")).toBe(true);
+    expect(complete("bann", ctx).value).toBe("banner ");
+  });
+
+  it.each(["open guia.pdf", "cat guia.pdf"])("sinaliza a solicitação de download em %s", (cmd) => {
+    const result = runCommand(cmd, context());
+    expect(result.open).toEqual({ href: "/guia.pdf", download: true });
+    expect(result.lines?.[0][0]).toMatchObject({ color: "green", text: expect.stringMatching(/^✔ .*guia\.pdf/) });
+  });
+
   it("ls ordena pastas, arquivos e links e oferece a ação de cada item", () => {
     const { lines } = runCommand("ls", context());
     const actions = lines?.[0].filter((seg) => seg.cmd);
@@ -67,6 +85,7 @@ describe("runCommand", () => {
   ])("oferece uma correção clicável e executável para %s", (input, correction) => {
     const result = runCommand(input, context());
     expect(result.error).toBe(true);
+    expect(result.lines?.[0][0]).toMatchObject({ color: "red", text: expect.stringMatching(/^✖ /) });
     expect(result.cwd).toBeUndefined();
     const action = result.lines?.flat().find((seg) => seg.cmd);
     expect(action).toMatchObject({ text: correction, cmd: correction, underline: true });

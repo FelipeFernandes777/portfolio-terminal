@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { profile } from "@/config/profile";
-import { complete, helpLines, runCommand, suggestionsFor, type Ctx } from "@/terminal/commands";
+import { bannerLines, complete, errorLine, helpLines, runCommand, successLine, suggestionsFor, type Ctx } from "@/terminal/commands";
 import { getDir, pathLabel, pathUrl, urlToPath } from "@/terminal/fs";
 import type { DirNode, Line, Mode, Path } from "@/terminal/types";
 import type { PromptState } from "@/terminal/completion";
@@ -132,9 +132,9 @@ export function Terminal({ root, onModeChange }: Props) {
       const step = CONTACT_STEPS[state.step];
       const value = raw.trim();
       push({ kind: "prompt", cwd: cwdRef.current, input: raw, label: `? ${step.q}` });
-      if (!value) return pushLines([[{ text: "esse campo é obrigatório.", color: "red" }]]);
+      if (!value) return pushLines([errorLine("Esse campo é obrigatório.")]);
       if (step.key === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
-        return pushLines([[{ text: "hmm, esse e-mail não parece válido. Tenta de novo.", color: "red" }]]);
+        return pushLines([errorLine("Confira o endereço de e-mail e tente de novo.")]);
       state.data[step.key] = value;
       state.step++;
       if (state.step < CONTACT_STEPS.length) {
@@ -149,8 +149,7 @@ export function Terminal({ root, onModeChange }: Props) {
       const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       pushLines([
         [],
-        [{ text: `> preparando mensagem para ${profile.user}…`, color: "muted" }],
-        [{ text: "✓ pronto! ", color: "green", bold: true }, { text: "Seu app de e-mail vai abrir com a mensagem preenchida.", color: "text" }],
+        successLine("Mensagem pronta. Confira e envie no seu app de e-mail."),
         [{ text: "Se não abrir, escreva direto para ", color: "muted" }, { text: profile.email, color: "cyan", underline: true, href: mailto }],
       ]);
       setTimeout(() => openHref({ href: mailto }), 600);
@@ -160,7 +159,7 @@ export function Terminal({ root, onModeChange }: Props) {
 
   // ---------- execução ----------
   const execute = useCallback(
-    (raw: string) => {
+    (raw: string, afterBanner = false) => {
       if (contactRef.current) return answerContact(raw);
       const here = cwdRef.current;
       push({ kind: "prompt", cwd: here, input: raw });
@@ -169,7 +168,8 @@ export function Terminal({ root, onModeChange }: Props) {
       histIdxRef.current = null;
       const res = runCommand(raw, ctx());
       if (res.clear) setEntries([]);
-      if (res.lines?.length) pushLines(res.lines);
+      // No boot, o banner já mostrou o cargo e a stack logo acima de whoami.
+      if (res.lines?.length) pushLines(afterBanner ? res.lines.filter((line) => line[0]?.block !== "profile") : res.lines);
       if (res.cwd) changeDir(res.cwd, true);
       if (res.open) openHref(res.open);
       if (res.contact) startContact();
@@ -195,7 +195,7 @@ export function Terminal({ root, onModeChange }: Props) {
 
   /** Digita o comando letra por letra no prompt e executa. */
   const typeAndRun = useCallback(
-    async (cmd: string, opts: { fromClick?: boolean } = {}) => {
+    async (cmd: string, opts: { fromClick?: boolean; afterBanner?: boolean } = {}) => {
       if (busyRef.current) return;
       if (opts.fromClick && contactRef.current) cancelContact();
       setBusyState(true);
@@ -209,14 +209,14 @@ export function Terminal({ root, onModeChange }: Props) {
         if (!skipRef.current) await sleep(180);
       }
       setInput("");
-      execute(cmd);
+      execute(cmd, opts.afterBanner);
       setBusyState(false);
       if (opts.fromClick && finePointer()) inputRef.current?.focus({ preventScroll: true });
     },
     [execute, cancelContact, setInput],
   );
 
-  const pause = (ms: number) => (skipRef.current ? Promise.resolve() : sleep(ms));
+  const pause = (ms: number) => (skipRef.current || prefersReducedMotion() ? Promise.resolve() : sleep(ms));
 
   // ---------- boot ----------
   useEffect(() => {
@@ -245,7 +245,8 @@ export function Terminal({ root, onModeChange }: Props) {
       const d = new Date();
       const stamp = d.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
       pushLines([[{ text: `Last login: ${stamp.replace(/,/g, "")} on ttys001`, color: "muted" }]]);
-      await pause(600);
+      if (!deep && typeof command !== "string") pushLines(bannerLines(profile));
+      await pause(360);
       setBusyState(false);
       if (typeof command === "string") {
         if (deep) changeDir(target, false);
@@ -256,18 +257,18 @@ export function Terminal({ root, onModeChange }: Props) {
         const dir = getDir(root, target);
         await typeAndRun(dir?.children.some((c) => c.name === "README.md") ? "cat README.md" : "ls -l");
       } else {
-        await typeAndRun("whoami");
-        await pause(450);
+        await typeAndRun("whoami", { afterBanner: true });
+        await pause(180);
         await typeAndRun("ls");
-        await pause(200);
-        pushLines([
-          [],
-          [
-            { text: "Dica: digite ", color: "muted" },
-            { text: "help", color: "yellow", cmd: "help" },
-            { text: " para ver os comandos, ou clique em qualquer item sublinhado.", color: "muted" },
-          ],
-        ]);
+        await pause(100);
+        pushLines([[
+          { text: "Dica", color: "cyan", bold: true, block: "tip" },
+          { text: "Digite " },
+          { text: "help", color: "yellow", underline: true, cmd: "help" },
+          { text: " para ver os comandos, " },
+          { text: "gui", color: "yellow", underline: true, cmd: "gui" },
+          { text: " para abrir o modo visual ou clique em qualquer item sublinhado." },
+        ]]);
       }
       try {
         sessionStorage.setItem(BOOT_KEY, "1");

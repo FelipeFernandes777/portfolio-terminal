@@ -142,7 +142,16 @@ export function parseBlocks(md: string): Block[] {
 }
 
 function textLine(raw: string): Line {
-  if (/^#{1,4}\s/.test(raw)) return [{ text: raw, color: "purple", bold: true }];
+  const title = raw.match(/^#\s+(.+)$/);
+  if (title) {
+    const text = title[1].trim();
+    return [
+      { text, color: "purple", bold: true, block: "title" },
+      { text: "━".repeat(Array.from(text.normalize("NFC")).length), color: "purple" },
+    ];
+  }
+  if (/^##\s/.test(raw)) return [{ text: raw.replace(/^##\s+/, "▸ "), color: "cyan", bold: true }];
+  if (/^#{3,4}\s/.test(raw)) return [{ text: raw, color: "purple", bold: true }];
   if (/^\s*\[(pendente|a escrever|todo)\]/i.test(raw)) return [{ text: raw, color: "yellow" }];
   const li = raw.match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
   if (li) {
