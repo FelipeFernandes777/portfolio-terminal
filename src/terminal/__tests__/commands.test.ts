@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { profile } from "../../config/profile";
-import { complete, runCommand, type Ctx } from "../commands";
+import { complete, runCommand, suggestionsFor, type Ctx } from "../commands";
 import type { DirNode, Path } from "../types";
 
 const root: DirNode = {
@@ -71,6 +71,55 @@ describe("runCommand", () => {
     const action = result.lines?.flat().find((seg) => seg.cmd);
     expect(action).toMatchObject({ text: correction, cmd: correction, underline: true });
     expect(runCommand(correction, context()).error).toBeUndefined();
+  });
+});
+
+describe("atalhos do portfólio", () => {
+  const portfolio: DirNode = {
+    type: "dir",
+    name: "~",
+    children: [
+      ...["projetos", "sobre", "experiencia"].map((name): DirNode => ({ type: "dir", name, children: [] })),
+      {
+        type: "dir",
+        name: "indicacoes",
+        children: [
+          { type: "file", name: "README.md", content: "[Ler](cmd:cat ~/indicacoes/exemplo.md)" },
+          { type: "file", name: "exemplo.md", content: "Texto completo" },
+        ],
+      },
+      { type: "link", name: "curriculo.pdf", href: "/curriculo.pdf", download: true },
+    ],
+  };
+  const ctx = { ...context(["sobre"]), root: portfolio };
+
+  it.each(["indicacoes", "recomendacoes"])("%s abre o índice e permite ler o texto de outra pasta", (alias) => {
+    const result = runCommand(alias, ctx);
+    expect(result).toEqual(runCommand("cat ~/indicacoes/README.md", ctx));
+    const command = result.lines![0][0].cmd!;
+    expect(runCommand(command, ctx).lines?.[0][0].text).toBe("Texto completo");
+  });
+
+  it("curriculo usa o download da raiz", () => {
+    expect(runCommand("curriculo", ctx).open).toEqual({ href: "/curriculo.pdf", download: true });
+  });
+
+  it.each(["linkedin", "github"] as const)("%s usa o perfil atual e trata o link vazio", (name) => {
+    const href = "https://example.org/perfil";
+    const custom = { ...ctx, profile: { ...profile, [name]: href } };
+    expect(runCommand(name, custom).open).toEqual({ href });
+    const empty = runCommand(name, { ...ctx, profile: { ...profile, [name]: "" } });
+    expect(empty.error).toBe(true);
+    expect(empty.open).toBeUndefined();
+  });
+
+  it("oferece os atalhos no Tab e inclui indicações e currículo nas cinco sugestões da raiz", () => {
+    expect(complete("recom", ctx).value).toBe("recomendacoes ");
+    expect(complete("link", ctx).value).toBe("linkedin ");
+    const suggestions = suggestionsFor(portfolio, []);
+    expect(suggestions).toHaveLength(5);
+    expect(suggestions).toContain("cd indicacoes");
+    expect(suggestions).toContain("open curriculo.pdf");
   });
 });
 

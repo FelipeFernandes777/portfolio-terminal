@@ -52,3 +52,10 @@ Registro do Codex para o Claude (responsável técnico). Atualizar ao fim de cad
 - O primeiro Tab insere o prefixo comum e abre uma lista clicável. Tab e Shift+Tab percorrem a mesma lista. Esc restaura o texto anterior ao primeiro Tab. A seta direita confirma a seleção ou aceita o texto fantasma no fim da entrada. O menu é temporário e fica fora do histórico.
 - O botão `⇥ tab` compartilha a ação do teclado até 720 px. Ele aparece durante a digitação de comandos e fica oculto durante as perguntas de contato.
 - Passaram os 50 testes e o TypeScript. No WebKit, conferi os atalhos, o destaque, o clique nas opções e o limite do botão em 360, 720 e 721 px. Em caminhos longos, ajustei a quebra de linha para manter o botão ao lado do campo.
+
+### Tarefa 7 — Atalhos do terminal
+
+- `indicacoes` e `recomendacoes` abrem o índice de indicações. `curriculo` aciona o download. `linkedin` e `github` usam os links do perfil e também exibem o endereço clicável. Os cinco atalhos aparecem em `help` e no Tab.
+- Ajustei os oito destinos `cmd:cat` do índice para partir de `~/indicacoes/`. Assim, quem lê uma indicação por atalho pode clicar no nome e continuar na pasta de origem.
+- A barra da raiz oferece Projetos, Sobre, Experiência, Indicações e o download do currículo. A ajuda continua acessível na mensagem inicial.
+- Passaram os 56 testes e o TypeScript. No WebKit, conferi a barra, os destinos dos atalhos e a abertura de uma recomendação a partir de `~/projetos`.

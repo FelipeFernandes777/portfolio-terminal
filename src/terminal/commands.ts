@@ -106,6 +106,20 @@ function countTree(dir: DirNode): [number, number] {
   return [d, f];
 }
 
+function socialCommand(name: "linkedin" | "github", label: string): Command {
+  return {
+    name,
+    usage: name,
+    summary: `abre o perfil no ${label}`,
+    group: "contato",
+    run(_args, { profile }) {
+      const href = profile[name];
+      if (!href) return err(`Perfil do ${label} indisponível.`);
+      return { open: { href }, lines: [[{ text: href, href, color: "cyan", underline: true }]] };
+    },
+  };
+}
+
 export const COMMANDS: Command[] = [
   {
     name: "ls",
@@ -267,6 +281,8 @@ export const COMMANDS: Command[] = [
     group: "contato",
     run: () => ({ contact: true }),
   },
+  socialCommand("linkedin", "LinkedIn"),
+  socialCommand("github", "GitHub"),
   {
     name: "help",
     usage: "help",
@@ -380,7 +396,18 @@ export const COMMANDS: Command[] = [
   },
 ];
 
-const ALIASES: Record<string, string> = { ll: "ls -l", dir: "ls", la: "ls -l", cls: "clear", ajuda: "help", "?": "help", man: "help", vim: "cat", nano: "cat", less: "cat", more: "cat" };
+const PORTFOLIO_ALIASES = {
+  indicacoes: "cat ~/indicacoes/README.md",
+  recomendacoes: "cat ~/indicacoes/README.md",
+  curriculo: "open curriculo.pdf",
+};
+
+const ALIASES: Record<string, string> = {
+  ...PORTFOLIO_ALIASES,
+  ll: "ls -l", dir: "ls", la: "ls -l", cls: "clear",
+  ajuda: "help", "?": "help", man: "help",
+  vim: "cat", nano: "cat", less: "cat", more: "cat",
+};
 
 function aliasFor(name: string) {
   const key = name.toLowerCase();
@@ -409,6 +436,9 @@ export function helpLines(): Line[] {
   }
   out.push([]);
   out.push([{ text: "ATALHOS", color: "yellow", bold: true }]);
+  for (const [name, command] of Object.entries(PORTFOLIO_ALIASES)) {
+    out.push([{ text: "  " }, { text: pad(name, 22), color: "green", cmd: name }, { text: command, color: "muted" }]);
+  }
   out.push([{ text: "  Tab completa e avança  ·  Shift+Tab volta  ·  Esc cancela  ·  → aceita", color: "muted" }]);
   out.push([{ text: "  ↑ ↓ histórico  ·  Ctrl+L limpa  ·  Ctrl+C cancela", color: "muted" }]);
   return out;
@@ -438,7 +468,7 @@ export function runCommand(input: string, ctx: Ctx): Result {
     const verb = node.type === "dir" ? "cd" : node.type === "file" ? "cat" : "open";
     return err(`zsh: command not found: ${name}`, [didYouMean(`${verb} ${name}`)]);
   }
-  const guess = closest(name, COMMAND_NAMES);
+  const guess = closest(name, [...COMMAND_NAMES, ...Object.keys(PORTFOLIO_ALIASES)]);
   return err(`zsh: command not found: ${name}`, guess ? [didYouMean([guess, ...args].join(" "))] : [[{ text: "digite ", color: "muted" }, { text: "help", color: "yellow", cmd: "help" }, { text: " para ver os comandos", color: "muted" }]]);
 }
 
@@ -451,10 +481,11 @@ export function complete(input: string, ctx: Ctx): Completion {
   const head = input.slice(0, input.length - partial.length);
   if (!tokens.length) {
     const names = COMMANDS.filter((command) => !command.hidden).map((command) => command.name);
-    return matchCompletion(head, partial, names);
+    return matchCompletion(head, partial, [...names, ...Object.keys(PORTFOLIO_ALIASES)]);
   }
 
   const name = tokens[0].toLowerCase();
+  if (Object.hasOwn(PORTFOLIO_ALIASES, name)) return { value: input };
   const command = aliasFor(name)?.split(" ")[0] ?? name;
   const args = tokens.slice(1);
   if (command === "git" || command === "kubectl") {
@@ -494,6 +525,7 @@ export function suggestionsFor(root: DirNode, cwd: Path): string[] {
   if (!dir) return ["cd ~", "help"];
   if (dir.children.some((c) => c.name === "README.md")) out.push("cat README.md");
   for (const c of dir.children) if (c.type === "dir" && out.length < 3) out.push(`cd ${c.name}`);
+  if (!cwd.length && getDir(root, ["indicacoes"]) && !out.includes("cd indicacoes")) out.push("cd indicacoes");
   for (const c of dir.children) if (c.type === "link" && out.length < 4) out.push(`open ${c.name}`);
   if (cwd.length) out.push("cd ..");
   if (!cwd.length && !out.includes("open curriculo.pdf")) out.push("open curriculo.pdf");
