@@ -13,4 +13,4 @@ When you work with Felipe Fernandes, you can count on quality and efficiency. He
 Felipe also puts sound practices in version control, performance and agile development to work, consistently delivering secure software that scales. His ability to connect systems and optimize queries while keeping accessibility and SEO in mind makes him a valuable addition to any team. I highly recommend him for projects that call for excellent engineering and new technical ideas.
 :::
 
-View on [LinkedIn](https://www.linkedin.com/in/felipe-fernandes-ab7a3622a/details/recommendations/)
+View on [LinkedIn](https://www.linkedin.com/in/felipefernandescarvalho/details/recommendations/)

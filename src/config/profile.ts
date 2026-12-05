@@ -28,7 +28,7 @@ export const profile = {
   location: "Belo Horizonte, MG",
   availability: "Disponibilidade imediata · remoto ou híbrido",
   email: "felipe524.fernandes@gmail.com",
-  linkedin: "https://www.linkedin.com/in/felipe-fernandes-ab7a3622a/",
+  linkedin: "https://www.linkedin.com/in/felipefernandescarvalho/",
   github: "https://github.com/FelipeFernandes777",
   resume: "/curriculo.pdf",
   timeline: [

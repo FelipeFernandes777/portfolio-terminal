@@ -9,4 +9,4 @@ Tenho o prazer de recomendar Felipe, um profissional de T.I. excepcional com que
 I’m pleased to recommend Felipe, an exceptional IT professional I had the privilege of working with. Felipe showed impressive technical skills and a remarkable ability to solve complex problems efficiently. I highly recommend him for any opportunity in IT.
 :::
 
-View on [LinkedIn](https://www.linkedin.com/in/felipe-fernandes-ab7a3622a/details/recommendations/)
+View on [LinkedIn](https://www.linkedin.com/in/felipefernandescarvalho/details/recommendations/)

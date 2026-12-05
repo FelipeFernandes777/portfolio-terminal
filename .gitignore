@@ -11,3 +11,7 @@ next-env.d.ts
 *.p12
 *.pfx
 .npmrc
+
+# Instruções e notas locais do projeto
+/AGENTS.md
+/CODEX_NOTES.md

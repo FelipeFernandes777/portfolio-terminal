@@ -9,4 +9,4 @@ Trabalhar ao lado dele foi uma experiência excelente — além de dominar tecno
 Recomendo de verdade, porque sei do profissional comprometido e talentoso que ele é.
 :::
 
-Ver no [LinkedIn](https://www.linkedin.com/in/felipe-fernandes-ab7a3622a/details/recommendations/)
+Ver no [LinkedIn](https://www.linkedin.com/in/felipefernandescarvalho/details/recommendations/)

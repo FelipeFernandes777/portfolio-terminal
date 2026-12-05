@@ -17,4 +17,4 @@ Felipe has experience with PostgreSQL, MySQL, MongoDB and complex API integratio
 He’s a versatile, dedicated professional who can make a significant contribution to any technology project.
 :::
 
-View on [LinkedIn](https://www.linkedin.com/in/felipe-fernandes-ab7a3622a/details/recommendations/)
+View on [LinkedIn](https://www.linkedin.com/in/felipefernandescarvalho/details/recommendations/)

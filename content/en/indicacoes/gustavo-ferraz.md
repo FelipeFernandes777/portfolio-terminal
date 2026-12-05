@@ -17,4 +17,4 @@ I really enjoyed working alongside him. He knows Next.js, TypeScript, Java with 
 I wholeheartedly recommend Felipe. I’ve seen firsthand how talented and committed he is.
 :::
 
-View on [LinkedIn](https://www.linkedin.com/in/felipe-fernandes-ab7a3622a/details/recommendations/)
+View on [LinkedIn](https://www.linkedin.com/in/felipefernandescarvalho/details/recommendations/)

@@ -9,4 +9,4 @@ Tive a oportunidade de trabalhar com o Felipe na Trade Arena e acompanhei de per
 I worked with Felipe at Trade Arena and followed his progress closely from the hiring process onward. Right away, I was struck by his technical curiosity, his willingness to learn from others and his persistence with complex problems. Day to day, Felipe took deadlines seriously, communicated clearly and made time to help the team, even under pressure. He combines a strong technical foundation with good organization and a genuine concern for keeping work moving. Even during transitions, he took care to document his work, share context and make things easier for the people taking over. I also value the respect he shows others, how carefully he listens and his professional integrity. I confidently recommend Felipe for roles that require quick learning, collaboration and a commitment to quality.
 :::
 
-View on [LinkedIn](https://www.linkedin.com/in/felipe-fernandes-ab7a3622a/details/recommendations/)
+View on [LinkedIn](https://www.linkedin.com/in/felipefernandescarvalho/details/recommendations/)

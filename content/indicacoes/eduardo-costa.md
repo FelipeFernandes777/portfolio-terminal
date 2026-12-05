@@ -9,4 +9,4 @@ Ele domina tanto o front quanto o back-end, utilizando tecnologias como Next.js,
 Foi um prazer ter trabalhado com ele, e não tenho dúvidas de que ele vai se destacar em qualquer projeto que participar.
 :::
 
-Ver no [LinkedIn](https://www.linkedin.com/in/felipe-fernandes-ab7a3622a/details/recommendations/)
+Ver no [LinkedIn](https://www.linkedin.com/in/felipefernandescarvalho/details/recommendations/)

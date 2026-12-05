@@ -15,4 +15,4 @@ Em um ambiente ágil, Felipe se destaca pela comunicação clara, pela colabora�
 Se a sua equipe busca alguém com excelência técnica, visão estratégica e comprometimento com a qualidade, recomendo o Felipe sem nenhuma ressalva. Ele é um profissional que faz a diferença.
 :::
 
-Ver no [LinkedIn](https://www.linkedin.com/in/felipe-fernandes-ab7a3622a/details/recommendations/)
+Ver no [LinkedIn](https://www.linkedin.com/in/felipefernandescarvalho/details/recommendations/)

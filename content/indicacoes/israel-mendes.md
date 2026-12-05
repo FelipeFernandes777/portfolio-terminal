@@ -9,4 +9,4 @@ Com experiência em PostgreSQL, MySQL e MongoDB, além de integrações complexa
 Sem dúvidas, é um profissional versátil, dedicado e capaz de gerar grande impacto em qualquer projeto de tecnologia.
 :::
 
-Ver no [LinkedIn](https://www.linkedin.com/in/felipe-fernandes-ab7a3622a/details/recommendations/)
+Ver no [LinkedIn](https://www.linkedin.com/in/felipefernandescarvalho/details/recommendations/)

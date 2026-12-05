@@ -11,4 +11,4 @@ Além disso, ele tem um conhecimento sólido de bancos de dados como PostgreSQL,
 Felipe também é um excelente profissional em equipe, utilizando metodologias ágeis como Kanban para manter a organização e a comunicação claras. Recomendo o Felipe fortemente para qualquer desafio em desenvolvimento de software. Ele é um profissional completo, dedicado e com um conjunto de habilidades que agrega muito valor a qualquer projeto.
 :::
 
-Ver no [LinkedIn](https://www.linkedin.com/in/felipe-fernandes-ab7a3622a/details/recommendations/)
+Ver no [LinkedIn](https://www.linkedin.com/in/felipefernandescarvalho/details/recommendations/)

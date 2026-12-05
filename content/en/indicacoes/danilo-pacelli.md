@@ -13,4 +13,4 @@ I worked with Felipe and can say he’s a highly capable, well-rounded professio
 Felipe stands out for his systems integration skills, his use of Git best practices and the way he collaborates on agile teams. He’s committed, takes initiative and always aims to deliver high-quality software that is secure and scales well. He’d be an asset to any technology team.
 :::
 
-View on [LinkedIn](https://www.linkedin.com/in/felipe-fernandes-ab7a3622a/details/recommendations/)
+View on [LinkedIn](https://www.linkedin.com/in/felipefernandescarvalho/details/recommendations/)

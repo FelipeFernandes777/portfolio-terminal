@@ -29,4 +29,4 @@ On an agile team, Felipe stands out for his clear communication, teamwork and fo
 If you’re looking for someone with excellent technical skills, strategic judgment and a commitment to quality, I recommend Felipe without reservation. He makes a real difference.
 :::
 
-View on [LinkedIn](https://www.linkedin.com/in/felipe-fernandes-ab7a3622a/details/recommendations/)
+View on [LinkedIn](https://www.linkedin.com/in/felipefernandescarvalho/details/recommendations/)

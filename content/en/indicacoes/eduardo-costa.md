@@ -17,4 +17,4 @@ He’s skilled on both the front end and the back end, working with Next.js, Typ
 It was a pleasure working with him, and I have no doubt he’ll stand out on any project he joins.
 :::
 
-View on [LinkedIn](https://www.linkedin.com/in/felipe-fernandes-ab7a3622a/details/recommendations/)
+View on [LinkedIn](https://www.linkedin.com/in/felipefernandescarvalho/details/recommendations/)

@@ -7,4 +7,4 @@ Tive a oportunidade de trabalhar com o Felipe e posso afirmar que ele é um prof
 Felipe também se destaca em integração de sistemas, boas práticas de versionamento com Git e na colaboração em metodologias ágeis. É comprometido, proativo e sempre busca entregar soluções escaláveis, seguras e de alta qualidade. Sem dúvidas, é um grande diferencial em qualquer equipe de tecnologia.
 :::
 
-Ver no [LinkedIn](https://www.linkedin.com/in/felipe-fernandes-ab7a3622a/details/recommendations/)
+Ver no [LinkedIn](https://www.linkedin.com/in/felipefernandescarvalho/details/recommendations/)

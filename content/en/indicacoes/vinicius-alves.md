@@ -21,4 +21,4 @@ He also has a solid understanding of PostgreSQL, MySQL and MongoDB. He knows how
 Felipe is an excellent teammate. He uses agile practices such as Kanban to keep work organized and communication clear. I highly recommend him for any software development challenge. He’s dedicated and well rounded, with skills that bring real value to a project.
 :::
 
-View on [LinkedIn](https://www.linkedin.com/in/felipe-fernandes-ab7a3622a/details/recommendations/)
+View on [LinkedIn](https://www.linkedin.com/in/felipefernandescarvalho/details/recommendations/)
