@@ -1,3 +1,4 @@
+import { publicHref, withoutBase } from "../lib/paths";
 import { pathUrl, urlToPath } from "../terminal/fs";
 import type { Path } from "../terminal/types";
 
@@ -10,7 +11,9 @@ export function localizedUrl(path: Path, lang: Lang) {
   return pathUrl(lang === "en" ? ["en", ...path] : path);
 }
 
+export const browserUrl = (path: Path, lang: Lang) => publicHref(localizedUrl(path, lang));
+
 export function localPath(pathname: string): Path {
-  const path = urlToPath(pathname);
+  const path = urlToPath(withoutBase(pathname));
   return path[0] === "en" ? path.slice(1) : path;
 }

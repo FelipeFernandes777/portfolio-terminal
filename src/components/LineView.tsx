@@ -1,5 +1,6 @@
 "use client";
 
+import { publicHref } from "@/lib/paths";
 import { useLanguage } from "@/i18n/client";
 import type { CSSProperties } from "react";
 import type { Line, Seg } from "@/terminal/types";
@@ -35,7 +36,7 @@ export function SegView({ seg, onCommand }: { seg: Seg; onCommand: (cmd: string)
   if (seg.href) {
     const external = /^https?:/.test(seg.href);
     return (
-      <a className={cls(seg) + " clickable"} href={seg.href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} download={seg.download || undefined} onClick={(e) => e.stopPropagation()}>
+      <a className={cls(seg) + " clickable"} href={publicHref(seg.href)} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} download={seg.download || undefined} onClick={(e) => e.stopPropagation()}>
         {seg.text}
       </a>
     );

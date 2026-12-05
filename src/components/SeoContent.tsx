@@ -1,5 +1,6 @@
 // Versão em HTML puro do conteúdo da pasta atual. Fica escondida visualmente,
 // mas é lida por buscadores e leitores de tela (o terminal é desenhado no cliente).
+import { publicHref } from "@/lib/paths";
 import Link from "next/link";
 import { profileFor } from "@/i18n/profile";
 import { copy } from "@/i18n";
@@ -36,7 +37,7 @@ export function SeoContent({ root, path, lang }: { root: DirNode; path: Path; la
                   {c.description ? ` — ${c.description}` : ""}
                 </Link>
               ) : c.type === "link" ? (
-                <a href={c.href}>{c.name}</a>
+                <a href={publicHref(c.href)}>{c.name}</a>
               ) : (
                 c.name
               )}

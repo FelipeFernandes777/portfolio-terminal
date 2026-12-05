@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from "react";
 import { copy } from "./index";
-import { htmlLang, languageKey, locales, localPath, localizedUrl, type Lang } from "./locale";
+import { htmlLang, languageKey, locales, localPath, browserUrl, type Lang } from "./locale";
 import { profileFor } from "./profile";
 
 export const LanguageContext = createContext<Lang>("pt");
@@ -14,7 +14,7 @@ export function useLanguage() {
 
 export function switchLanguage(next: Lang) {
   try { localStorage.setItem(languageKey, next); } catch {}
-  const path = localizedUrl(localPath(window.location.pathname), next);
+  const path = browserUrl(localPath(window.location.pathname), next);
   if (path !== window.location.pathname) window.location.assign(path + window.location.search + window.location.hash);
 }
 

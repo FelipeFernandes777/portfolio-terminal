@@ -17,9 +17,19 @@ export const viewport: Viewport = {
 };
 
 export function SiteLayout({ children, lang }: { children: React.ReactNode; lang: Lang }) {
+  const token = process.env.NEXT_PUBLIC_CF_BEACON_TOKEN?.trim();
   return (
     <html lang={htmlLang(lang)} className={`${mono.variable} ${sans.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {token && (
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token })}
+          />
+        )}
+      </body>
     </html>
   );
 }

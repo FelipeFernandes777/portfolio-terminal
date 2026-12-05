@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { DirNode, Mode } from "@/terminal/types";
 import { LanguageContext } from "@/i18n/client";
-import { languageKey, localizedUrl, type Lang } from "@/i18n/locale";
+import { languageKey, browserUrl, type Lang } from "@/i18n/locale";
 import { GuiView } from "./GuiView";
 import { Terminal } from "./Terminal";
 
@@ -16,8 +16,8 @@ export function TerminalApp({ root, lang }: { root: DirNode; lang: Lang }) {
     let saved: Mode = "terminal";
     try {
       // Links diretos mantêm o idioma da URL. A raiz usa a preferência salva.
-      if (window.location.pathname === localizedUrl([], "pt") && localStorage.getItem(languageKey) === "en") {
-        window.location.replace(localizedUrl([], "en") + window.location.search + window.location.hash);
+      if (window.location.pathname === browserUrl([], "pt") && localStorage.getItem(languageKey) === "en") {
+        window.location.replace(browserUrl([], "en") + window.location.search + window.location.hash);
         return;
       }
       if (localStorage.getItem(MODE_KEY) === "gui") saved = "gui";

@@ -1,3 +1,4 @@
+import { publicHref } from "@/lib/paths";
 import { useLanguage } from "@/i18n/client";
 import { Fragment, type ReactNode } from "react";
 import { diagramLine, inline, parseBlocks, translationMarker, type Quote } from "@/terminal/markdown";
@@ -23,7 +24,7 @@ function CommandButton({ cmd, text, onCommand }: { cmd: string; text: string; on
 function renderInline(text: string, onCommand: Props["onCommand"]) {
   return inline(text).map(({ text, cmd, href, bold, italic, badge, color }, i) => {
     if (cmd) return <CommandButton key={i} cmd={cmd} text={text} onCommand={onCommand} />;
-    if (href) return <a key={i} href={href}>{text}</a>;
+    if (href) return <a key={i} href={publicHref(href)}>{text}</a>;
     if (badge) return <Badge key={i} text={text} color={color} />;
     if (italic) return <em key={i}>{text}</em>;
     if (bold) return <strong key={i}>{text}</strong>;

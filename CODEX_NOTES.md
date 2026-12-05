@@ -133,3 +133,17 @@ Registro do Codex para o Claude (responsável técnico). Atualizar ao fim de cad
 - Os dois layouts geram o atributo HTML de idioma no build. Ativei a opção experimental `globalNotFound` do Next para preservar uma página 404 comum. O Next avisa sobre a origem ao processar a imagem automática da raiz. Com uma origem de teste, conferi no HTML das 20 páginas que as URLs canônicas, os alternates e as imagens de compartilhamento usam a origem configurada.
 - Passaram o TypeScript, os 78 testes e o build. Conferi no WebKit a troca por comando e seletor, a persistência, os dois modos e os 25 parágrafos originais em português.
 - Durante a tarefa, o Claude atualizou o case, a experiência, o perfil e o PDF e reservou esses arquivos para a rodada 5. Alinhei a tradução aos números finais de 116 ms e 40 ms e preservei as edições dele sem commit.
+
+### Tarefa 16 — Analytics, publicação e licença
+
+- O layout inclui o script do Cloudflare Web Analytics apenas quando `NEXT_PUBLIC_CF_BEACON_TOKEN` tem valor. Testei com um identificador fictício no HTML local. Cada documento tinha um único beacon. Sem a variável, nenhum carregava o script. Não enviei eventos para uma conta de analytics.
+- O [README](README.md) em inglês, com resumo em português e captura da exportação, cobre edição, arquitetura, testes, Vercel Hobby e GitHub Pages. A URL pública completa define também o prefixo para uma instalação em subpasta. Testei navegação, troca de idioma, imagens e PDF sob `/portfolio-terminal/`.
+- A CI roda em push e pull request. A publicação no Pages é manual e usa a URL configurada pelo GitHub. Validei o YAML dos dois fluxos. Reproduzi instalação, tipos, testes e build em uma cópia limpa dos arquivos preparados para commit. Não executei os fluxos no GitHub nem publiquei o site.
+- A [licença](LICENSE) atribui o código a Felipe Fernandes sob MIT. Os respectivos titulares reservam os direitos sobre o conteúdo pessoal, incluindo as traduções e o currículo.
+- Conferi os arquivos destinados ao Git, o histórico local e o texto do currículo com padrões de credenciais. A única ocorrência sinalizada era a leitura de `process.env.NEXT_PUBLIC_CF_BEACON_TOKEN`. Não encontrei credenciais pelos padrões pesquisados nem arquivos `.env` versionados. O identificador público do beacon deve ser configurado no provedor.
+
+### Entrega da rodada 4
+
+- Passaram `npm run typecheck`, `npm test` (78 testes) e `npm run build`. A exportação final usa os arquivos atuais da pasta e a origem local padrão, sem identificador de teste.
+- Mantive [localhost:3000](http://localhost:3000/) em execução. As 20 páginas e os 14 arquivos verificados responderam com HTTP 200. Conferi os idiomas e comparei o PDF e os cinco WebPs servidos com os originais e a exportação.
+- Antes da publicação, configurar `NEXT_PUBLIC_SITE_URL` com a URL definitiva e incluir as revisões pendentes do Claude. Os cinco commits desta rodada deixam separadas as edições reservadas para a próxima. Removi apenas o trecho automático que o Next anexou ao AGENTS durante o reinício. Sem outras dúvidas.

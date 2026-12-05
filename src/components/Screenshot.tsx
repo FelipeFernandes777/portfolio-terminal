@@ -1,5 +1,6 @@
 "use client";
 
+import { publicHref } from "@/lib/paths";
 import { useLanguage } from "@/i18n/client";
 import { useId, useRef, useState } from "react";
 
@@ -13,7 +14,7 @@ export function Screenshot({ src, caption }: { src: string; caption: string }) {
     <figure className="screenshot" onClick={(event) => event.stopPropagation()}>
       <button type="button" className="screenshot-open" aria-haspopup="dialog"
         aria-label={`${t.zoom} — ${caption}`} onClick={() => dialog.current?.showModal()}>
-        <img src={src} alt={caption} loading="lazy" />
+        <img src={publicHref(src)} alt={caption} loading="lazy" />
       </button>
       <figcaption id={id}>{caption}</figcaption>
       <dialog ref={dialog} className="screenshot-dialog" aria-labelledby={id}
@@ -24,7 +25,7 @@ export function Screenshot({ src, caption }: { src: string; caption: string }) {
           <button type="button" onClick={() => dialog.current?.close()}>{t.close} ×</button>
         </div>
         <div className="screenshot-scroll">
-          <img className={actual ? "actual-size" : undefined} src={src} alt={caption} loading="lazy" />
+          <img className={actual ? "actual-size" : undefined} src={publicHref(src)} alt={caption} loading="lazy" />
         </div>
       </dialog>
     </figure>

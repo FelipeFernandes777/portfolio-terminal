@@ -1,8 +1,9 @@
 "use client";
 
+import { publicHref } from "@/lib/paths";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { switchLanguage, useLanguage } from "@/i18n/client";
-import { localPath, localizedUrl } from "@/i18n/locale";
+import { localPath, browserUrl } from "@/i18n/locale";
 import { bannerLines, complete, errorLine, helpLines, runCommand, successLine, suggestionsFor, type Ctx } from "@/terminal/commands";
 import { getDir, pathLabel } from "@/terminal/fs";
 import type { DirNode, Line, Mode, Path } from "@/terminal/types";
@@ -89,7 +90,7 @@ export function Terminal({ root, onModeChange }: Props) {
       setCwd(path);
       setPrompt((current) => current.menu ? { value: current.value, menu: null } : current);
       if (updateUrl) {
-        const url = localizedUrl(path, lang);
+        const url = browserUrl(path, lang);
         if (window.location.pathname !== url) window.history.pushState({ path }, "", url);
       }
       document.title = path.length ? `${pathLabel(path)} — ${profile.name}` : `${profile.name} — ${profile.role}`;
@@ -100,13 +101,13 @@ export function Terminal({ root, onModeChange }: Props) {
   const openHref = useCallback(({ href, download }: { href: string; download?: boolean }) => {
     if (download || href.startsWith("mailto:")) {
       const a = document.createElement("a");
-      a.href = href;
+      a.href = publicHref(href);
       if (download) a.download = href.split("/").pop() ?? "";
       document.body.appendChild(a);
       a.click();
       a.remove();
     } else {
-      window.open(href, "_blank", "noopener,noreferrer");
+      window.open(publicHref(href), "_blank", "noopener,noreferrer");
     }
   }, []);
 

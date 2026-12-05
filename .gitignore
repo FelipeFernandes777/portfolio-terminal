@@ -5,3 +5,9 @@ out/
 next-env.d.ts
 .DS_Store
 .env*
+.vercel/
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc

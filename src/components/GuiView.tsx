@@ -1,8 +1,9 @@
 "use client";
 
+import { publicHref } from "@/lib/paths";
 import { useEffect, useRef, useState } from "react";
 import { LanguageSwitch, useLanguage } from "@/i18n/client";
-import { htmlLang, localizedUrl } from "@/i18n/locale";
+import { htmlLang, browserUrl } from "@/i18n/locale";
 import { getDir, getNode } from "@/terminal/fs";
 import type { DirNode, Path } from "@/terminal/types";
 import { Experience } from "./gui/Experience";
@@ -22,7 +23,7 @@ function readme(dir: DirNode) {
 
 function ResumeLink() {
   const { profile, t } = useLanguage();
-  return <a className="gui-resume" href={profile.resume} download>{t.resume}</a>;
+  return <a className="gui-resume" href={publicHref(profile.resume)} download>{t.resume}</a>;
 }
 
 export function GuiView({ root, onTerminal }: Props) {
@@ -38,7 +39,7 @@ export function GuiView({ root, onTerminal }: Props) {
   function openTerminal(path: Path, command?: string) {
     // O terminal consome o comando uma vez, a partir da pasta do README.
     const state = command ? { terminalCommand: command } : null;
-    window.history.pushState(state, "", localizedUrl(path, lang));
+    window.history.pushState(state, "", browserUrl(path, lang));
     onTerminal();
   }
 
