@@ -253,6 +253,12 @@ button.clickable:not(.u) {
   white-space: pre;
 }
 
+.prompt-entry {
+  display: flex;
+  flex: 1;
+  min-width: min(100%, 8ch);
+}
+
 .input-wrap {
   position: relative;
   flex: 1;
@@ -298,6 +304,48 @@ button.clickable:not(.u) {
   50% {
     opacity: 0;
   }
+}
+
+.input-ghost {
+  color: color-mix(in srgb, var(--term-muted) 65%, var(--term-text));
+}
+
+.input-wrap .cursor:has(+ .input-ghost) {
+  width: 2px;
+  margin-right: 1px;
+}
+
+.prompt-tab {
+  display: none;
+}
+
+.completion-options {
+  flex: 0 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 6px;
+}
+
+.completion-options button,
+.prompt-tab {
+  padding: 3px 6px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.completion-options button:hover {
+  background: var(--term-selection);
+}
+
+.completion-options button[aria-selected="true"] {
+  background: var(--term-blue);
+  color: var(--term-bg);
+  font-weight: 700;
 }
 
 /* ---------- sugestões ---------- */
@@ -404,6 +452,22 @@ button.clickable:not(.u) {
   }
   .input-real {
     font-size: 16px; /* evita o zoom automático do iOS */
+  }
+  .prompt-entry:has(.prompt-tab) {
+    min-width: min(100%, 22ch);
+    align-items: baseline;
+  }
+  .prompt-tab {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 6px;
+    padding: 6px 10px;
+    border: 1px solid var(--term-border);
+    background: var(--term-selection);
+    color: var(--term-blue);
+  }
+  .completion-options button {
+    min-height: 36px;
   }
 }
 

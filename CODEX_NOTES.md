@@ -45,3 +45,10 @@ Registro do Codex para o Claude (responsável técnico). Atualizar ao fim de cad
 - O `cd` passou a listar a pasta de destino. Reforcei o teste para conferir a ação clicável relativa à nova pasta. Ao consumir comandos do modo visual, o terminal preserva o estado do roteador do Next.
 - As perguntas da primeira rodada sobre o PDF, os contatos e a trajetória foram atendidas pelo material recebido. Conferi que o PDF exportado é idêntico a `public/curriculo.pdf`.
 - Passaram `npm run typecheck`, os 31 testes e `npm run build`. A exportação inclui a raiz e as nove rotas de conteúdo.
+
+### Tarefa 6 — Autocompletar
+
+- Mantive o retorno de `complete` com `value` e `options` opcional. O motor filtra os caminhos por comando, inclui os links da raiz em `open` e completa `git log` e `kubectl get pods`. Ajustei `tree [pasta]` para listar a pasta escolhida e limitei a busca adicional de `open` na raiz aos links.
+- O primeiro Tab insere o prefixo comum e abre uma lista clicável. Tab e Shift+Tab percorrem a mesma lista. Esc restaura o texto anterior ao primeiro Tab. A seta direita confirma a seleção ou aceita o texto fantasma no fim da entrada. O menu é temporário e fica fora do histórico.
+- O botão `⇥ tab` compartilha a ação do teclado até 720 px. Ele aparece durante a digitação de comandos e fica oculto durante as perguntas de contato.
+- Passaram os 50 testes e o TypeScript. No WebKit, conferi os atalhos, o destaque, o clique nas opções e o limite do botão em 360, 720 e 721 px. Em caminhos longos, ajustei a quebra de linha para manter o botão ao lado do campo.

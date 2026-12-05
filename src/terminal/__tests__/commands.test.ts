@@ -75,6 +75,46 @@ describe("runCommand", () => {
 });
 
 describe("complete", () => {
+  it.each(["cd ", "ls ", "ls -l ", "tree "])("%s completa somente pastas", (input) => {
+    expect(complete(input, context())).toEqual({ value: input + "projetos/" });
+  });
+
+  it("tree usa a pasta completada e mantém os comandos relativos à pasta atual", () => {
+    const { value } = complete("tree pro", context());
+    const result = runCommand(value, context());
+    expect(result.lines?.[0][0].text).toBe("~/projetos");
+    expect(result.lines?.flat()).toContainEqual(expect.objectContaining({ cmd: "cd projetos/api-web" }));
+  });
+
+  it("cat oferece pastas, Markdown e texto, inclusive depois de outro arquivo", () => {
+    expect(complete("cat ", context()).options).toEqual(["notas.txt", "projetos/"]);
+    expect(complete("cat notas.txt projetos/api-web/R", context()).value).toBe("cat notas.txt projetos/api-web/README.md ");
+    expect(complete("cat guia", context()).value).toBe("cat guia");
+  });
+
+  it("open inclui links da raiz em subpastas e respeita caminhos explícitos", () => {
+    const ctx = context(["projetos"]);
+    expect(complete("open ", ctx).options).toEqual(["api-web/", "api-cli/", "api.txt", "guia.pdf"]);
+    const { value } = complete("open gu", ctx);
+    expect(value).toBe("open guia.pdf ");
+    expect(runCommand(value, ctx).open).toEqual({ href: "/guia.pdf", download: true });
+    expect(complete("open ./gu", ctx)).toEqual({ value: "open ./gu" });
+    expect(complete("open ~/gu", ctx)).toEqual({ value: "open ~/guia.pdf " });
+  });
+
+  it.each([
+    ["git ", "git log "],
+    ["git lo", "git log "],
+    ["kubectl ", "kubectl get pods "],
+    ["kubectl g", "kubectl get pods "],
+    ["kubectl get p", "kubectl get pods "],
+    ["kubectl get pods ", "kubectl get pods "],
+    ["git outro ", "git outro "],
+    ["echo pro", "echo pro"],
+  ])("completa os argumentos de %j", (input, expected) => {
+    expect(complete(input, context())).toEqual({ value: expected });
+  });
+
   it("completa um comando único e lista alternativas para um prefixo ambíguo", () => {
     expect(complete("who", context())).toEqual({ value: "whoami " });
     expect(complete("h", context())).toEqual({ value: "h", options: ["help", "history"] });

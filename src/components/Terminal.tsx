@@ -5,6 +5,8 @@ import { profile } from "@/config/profile";
 import { complete, helpLines, runCommand, suggestionsFor, type Ctx } from "@/terminal/commands";
 import { getDir, pathLabel, pathUrl, urlToPath } from "@/terminal/fs";
 import type { DirNode, Line, Mode, Path } from "@/terminal/types";
+import type { PromptState } from "@/terminal/completion";
+import { CommandInput } from "./CommandInput";
 import { LineView } from "./LineView";
 import { SuggestionBar } from "./SuggestionBar";
 import { TitleBar } from "./TitleBar";
@@ -47,7 +49,9 @@ function Prompt({ cwd }: { cwd: Path }) {
 export function Terminal({ root, onModeChange }: Props) {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [cwd, setCwd] = useState<Path>([]);
-  const [input, setInput] = useState("");
+  const [prompt, setPrompt] = useState<PromptState>({ value: "", menu: null });
+  const input = prompt.value;
+  const setInput = useCallback((value: string) => setPrompt({ value, menu: null }), []);
   const [busy, setBusy] = useState(true);
   const [contactStep, setContactStep] = useState<number | null>(null);
 
@@ -81,6 +85,7 @@ export function Terminal({ root, onModeChange }: Props) {
       prevCwdRef.current = cwdRef.current;
       cwdRef.current = path;
       setCwd(path);
+      setPrompt((current) => current.menu ? { value: current.value, menu: null } : current);
       if (updateUrl) {
         const url = pathUrl(path);
         if (window.location.pathname !== url) window.history.pushState({ path }, "", url);
@@ -208,7 +213,7 @@ export function Terminal({ root, onModeChange }: Props) {
       setBusyState(false);
       if (opts.fromClick && finePointer()) inputRef.current?.focus({ preventScroll: true });
     },
-    [execute, cancelContact],
+    [execute, cancelContact, setInput],
   );
 
   const pause = (ms: number) => (skipRef.current ? Promise.resolve() : sleep(ms));
@@ -291,7 +296,7 @@ export function Terminal({ root, onModeChange }: Props) {
   useLayoutEffect(() => {
     const el = screenRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [entries, input]);
+  }, [entries, prompt]);
 
   // ---------- teclado ----------
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -301,17 +306,6 @@ export function Terminal({ root, onModeChange }: Props) {
       const v = input;
       setInput("");
       execute(v);
-      return;
-    }
-    if (e.key === "Tab") {
-      e.preventDefault();
-      if (contactRef.current || busyRef.current) return;
-      const r = complete(input, ctx());
-      setInput(r.value);
-      if (r.options?.length) {
-        push({ kind: "prompt", cwd: cwdRef.current, input });
-        pushLines([r.options.flatMap((o, i) => [...(i ? [{ text: "     " }] : []), { text: o, color: o.endsWith("/") ? ("blue" as const) : ("text" as const) }])]);
-      }
       return;
     }
     if (e.key === "ArrowUp" || e.key === "ArrowDown") {
@@ -332,6 +326,7 @@ export function Terminal({ root, onModeChange }: Props) {
     if (e.ctrlKey && e.key.toLowerCase() === "l") {
       e.preventDefault();
       setEntries([]);
+      setInput(input);
       return;
     }
     if (e.ctrlKey && e.key.toLowerCase() === "c") {
@@ -371,23 +366,14 @@ export function Terminal({ root, onModeChange }: Props) {
         )}
         <div className="line prompt-line current">
           {contactStep !== null ? <span className="c-cyan">? {CONTACT_STEPS[contactStep].q} </span> : <Prompt cwd={cwd} />}
-          <span className="input-wrap">
-            <span className="input-mirror">{input}</span>
-            <span className={`cursor${busy ? " typing" : ""}`} aria-hidden="true" />
-            <input
-              ref={inputRef}
-              className="input-real"
-              value={input}
-              onChange={(e) => !busyRef.current && setInput(e.target.value)}
-              onKeyDown={onKeyDown}
-              aria-label="Digite um comando"
-              autoCapitalize="off"
-              autoCorrect="off"
-              autoComplete="off"
-              spellCheck={false}
-              enterKeyHint="go"
-            />
-          </span>
+          <CommandInput
+            inputRef={inputRef}
+            prompt={prompt}
+            completion={busy || contactStep !== null ? null : complete(input, ctx())}
+            busy={busy}
+            onChange={setPrompt}
+            onKeyDown={onKeyDown}
+          />
         </div>
       </div>
       <SuggestionBar items={suggestions} disabled={busy} onRun={(c) => typeAndRun(c, { fromClick: true })} />

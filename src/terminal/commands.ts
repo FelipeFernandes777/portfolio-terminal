@@ -1,4 +1,5 @@
 import type { Profile } from "@/config/profile";
+import { matchCompletion, type Completion } from "./completion";
 import { getDir, getNode, pathLabel, relativePath, resolvePath, sortedChildren } from "./fs";
 import { mdToLines } from "./markdown";
 import { closest } from "./suggest";
@@ -205,7 +206,7 @@ export const COMMANDS: Command[] = [
       const path = resolvePath(ctx.cwd, args[0]);
       let node = getNode(ctx.root, path);
       // atalho: "open curriculo.pdf" funciona de qualquer pasta
-      if (!node) node = ctx.root.children.find((c) => c.name === args[0]) ?? null;
+      if (!node) node = ctx.root.children.find((c) => c.type === "link" && c.name === args[0]) ?? null;
       if (!node) return notFound("open", args[0], ctx, "any");
       if (node.type === "dir") return { cwd: path };
       if (node.type === "file") return { lines: catNode(node) };
@@ -224,13 +225,22 @@ export const COMMANDS: Command[] = [
   },
   {
     name: "tree",
-    usage: "tree",
+    usage: "tree [pasta]",
     summary: "mostra todas as pastas e arquivos",
     group: "nav",
-    run(_a, ctx) {
-      const dir = getDir(ctx.root, ctx.cwd)!;
+    run(args, ctx) {
+      const path = args.length ? resolvePath(ctx.cwd, args[0]) : ctx.cwd;
+      const dir = getDir(ctx.root, path);
+      if (!dir) return notFound("tree", args[0], ctx, "dir");
       const [d, f] = countTree(dir);
-      return { lines: [[{ text: pathLabel(ctx.cwd), color: "blue", bold: true }], ...treeLines(dir, ctx, ctx.cwd), [], [{ text: `${d} diretórios, ${f} arquivos`, color: "muted" }]] };
+      return {
+        lines: [
+          [{ text: pathLabel(path), color: "blue", bold: true }],
+          ...treeLines(dir, ctx, path),
+          [],
+          [{ text: `${d} diretórios, ${f} arquivos`, color: "muted" }],
+        ],
+      };
     },
   },
   {
@@ -372,6 +382,11 @@ export const COMMANDS: Command[] = [
 
 const ALIASES: Record<string, string> = { ll: "ls -l", dir: "ls", la: "ls -l", cls: "clear", ajuda: "help", "?": "help", man: "help", vim: "cat", nano: "cat", less: "cat", more: "cat" };
 
+function aliasFor(name: string) {
+  const key = name.toLowerCase();
+  return Object.hasOwn(ALIASES, key) ? ALIASES[key] : undefined;
+}
+
 export const COMMAND_NAMES = COMMANDS.map((c) => c.name);
 
 export function helpLines(): Line[] {
@@ -394,7 +409,8 @@ export function helpLines(): Line[] {
   }
   out.push([]);
   out.push([{ text: "ATALHOS", color: "yellow", bold: true }]);
-  out.push([{ text: "  Tab completa  ·  ↑ ↓ histórico  ·  Ctrl+L limpa  ·  Ctrl+C cancela", color: "muted" }]);
+  out.push([{ text: "  Tab completa e avança  ·  Shift+Tab volta  ·  Esc cancela  ·  → aceita", color: "muted" }]);
+  out.push([{ text: "  ↑ ↓ histórico  ·  Ctrl+L limpa  ·  Ctrl+C cancela", color: "muted" }]);
   return out;
 }
 
@@ -410,7 +426,7 @@ export function runCommand(input: string, ctx: Ctx): Result {
   const trimmed = input.trim();
   if (!trimmed) return {};
   let tokens = tokenize(trimmed);
-  const alias = ALIASES[tokens[0].toLowerCase()];
+  const alias = aliasFor(tokens[0]);
   if (alias) tokens = [...tokenize(alias), ...tokens.slice(1)];
   const [name, ...args] = tokens;
   const cmd = COMMANDS.find((c) => c.name === name.toLowerCase());
@@ -426,36 +442,49 @@ export function runCommand(input: string, ctx: Ctx): Result {
   return err(`zsh: command not found: ${name}`, guess ? [didYouMean([guess, ...args].join(" "))] : [[{ text: "digite ", color: "muted" }, { text: "help", color: "yellow", cmd: "help" }, { text: " para ver os comandos", color: "muted" }]]);
 }
 
-/** Autocompletar com Tab. Retorna o novo valor e, se houver várias opções, a lista. */
-export function complete(input: string, ctx: Ctx): { value: string; options?: string[] } {
-  const endsWithSpace = /\s$/.test(input);
+/** Completa somente argumentos que o comando aceita. */
+export function complete(input: string, ctx: Ctx): Completion {
   const tokens = tokenize(input);
-  if (tokens.length === 0) return { value: input };
-  if (tokens.length === 1 && !endsWithSpace) {
-    const opts = COMMANDS.filter((c) => !c.hidden && c.name.startsWith(tokens[0])).map((c) => c.name);
-    if (opts.length === 1) return { value: opts[0] + " " };
-    return opts.length ? { value: commonPrefix(opts) || input, options: opts } : { value: input };
+  if (!tokens.length) return { value: input };
+  const partial = /\s$/.test(input) ? "" : tokens.pop()!;
+  if (!input.endsWith(partial)) return { value: input };
+  const head = input.slice(0, input.length - partial.length);
+  if (!tokens.length) {
+    const names = COMMANDS.filter((command) => !command.hidden).map((command) => command.name);
+    return matchCompletion(head, partial, names);
   }
-  const partial = endsWithSpace ? "" : tokens[tokens.length - 1];
-  const head = endsWithSpace ? input : input.slice(0, input.length - partial.length);
-  const slash = partial.lastIndexOf("/");
-  const dirPart = slash >= 0 ? partial.slice(0, slash + 1) : "";
-  const namePart = slash >= 0 ? partial.slice(slash + 1) : partial;
-  const dir = getDir(ctx.root, resolvePath(ctx.cwd, dirPart || "."));
-  if (!dir) return { value: input };
-  const onlyDirs = tokens[0] === "cd";
-  const matches = dir.children.filter((c) => c.name.startsWith(namePart) && (!onlyDirs || c.type === "dir"));
-  const label = (c: FsNode) => c.name + (c.type === "dir" ? "/" : "");
-  if (matches.length === 1) return { value: head + dirPart + label(matches[0]) + (matches[0].type === "dir" ? "" : " ") };
-  if (matches.length > 1) return { value: head + dirPart + commonPrefix(matches.map((m) => m.name)), options: matches.map(label) };
-  return { value: input };
-}
 
-function commonPrefix(list: string[]): string {
-  if (!list.length) return "";
-  let p = list[0];
-  for (const s of list) while (!s.startsWith(p)) p = p.slice(0, -1);
-  return p;
+  const name = tokens[0].toLowerCase();
+  const command = aliasFor(name)?.split(" ")[0] ?? name;
+  const args = tokens.slice(1);
+  if (command === "git" || command === "kubectl") {
+    const words = command === "git" ? ["log"] : ["get", "pods"];
+    if (args.length >= words.length || args.some((arg, i) => arg !== words[i])) return { value: input };
+    return matchCompletion(head, partial, [words.slice(args.length).join(" ")]);
+  }
+
+  if (!["cd", "cat", "open", "ls", "tree"].includes(command)) return { value: input };
+  const paths = command === "ls" ? args.filter((arg) => !arg.startsWith("-")) : args;
+  if (command !== "cat" && paths.length) return { value: input };
+
+  const slash = partial.lastIndexOf("/");
+  const folder = partial.slice(0, slash + 1);
+  const leaf = partial.slice(slash + 1);
+  const dir = getDir(ctx.root, resolvePath(ctx.cwd, folder || "."));
+  if (!dir) return { value: input };
+  if (leaf === "~" || leaf === "." || leaf === "..") return { value: input + "/" };
+
+  const names = dir.children
+    .filter((node) => node.type === "dir" || command === "open" ||
+      (command === "cat" && node.type === "file" && /\.(md|txt)$/i.test(node.name)))
+    .map((node) => node.name + (node.type === "dir" ? "/" : ""));
+
+  if (command === "open" && !folder && dir !== ctx.root) {
+    for (const node of ctx.root.children) {
+      if (node.type === "link" && !dir.children.some((child) => child.name === node.name)) names.push(node.name);
+    }
+  }
+  return matchCompletion(head + folder, leaf, names);
 }
 
 /** Sugestões clicáveis para a barra de baixo, de acordo com a pasta atual. */
