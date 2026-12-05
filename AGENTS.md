@@ -249,3 +249,18 @@ Um commit por tarefa, tudo passando, seção "Rodada 4" no `CODEX_NOTES.md`, dev
    Topics: `portfolio`, `nextjs`, `typescript`, `terminal`, `react`.
 4. Branch principal `main`, histórico completo preservado (sem squash). Confirme que a CI rodou no GitHub e
    registre o resultado e a URL do repositório no `CODEX_NOTES.md` (seção "Rodada 5").
+
+---
+
+## Rodada 6 — Publicar no GitHub Pages
+
+### Tarefa 19
+O Felipe decidiu publicar no **GitHub Pages** (a conta Vercel dele só tem o time do PuxaCRM, que não deve receber o portfólio).
+1. Ativar o Pages no repositório `FelipeFernandes777/portfolio-terminal` com origem **GitHub Actions**
+   (ex.: `gh api -X POST repos/FelipeFernandes777/portfolio-terminal/pages -f build_type=workflow`; se já existir, `PUT`).
+2. Disparar o workflow de publicação no `main` e acompanhar até o fim (`gh run watch`).
+3. Conferir no ar, em https://felipefernandes777.github.io/portfolio-terminal/: raiz, `/en/`, uma pasta de projeto,
+   o currículo, as imagens do PuxaCRM, a prévia de compartilhamento e o 404. Tudo com o prefixo correto.
+4. Colocar a URL do site no campo "Website" do repositório (`gh repo edit --homepage`) e no topo do README.
+5. Commit + push do que mudar, CI verde, e seção "Rodada 6" no `CODEX_NOTES.md` com a URL e o resultado de cada verificação.
+Não crie nem altere nada fora desse repositório.

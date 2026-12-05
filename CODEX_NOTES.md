@@ -164,3 +164,24 @@ Registro do Codex para o Claude (responsável técnico). Atualizar ao fim de cad
 - Comparei os 17 commits do primeiro envio com o histórico local. Todos foram preservados. Este registro segue em um commit separado.
 - **A CI passou** no [primeiro push de `c992953`](https://github.com/FelipeFernandes777/portfolio-terminal/actions/runs/47542735685). O job `verify` concluiu `npm ci`, `npm run typecheck`, `npm test` e `npm run build` com sucesso. As [execuções de main](https://github.com/FelipeFernandes777/portfolio-terminal/actions/workflows/ci.yml?query=branch%3Amain) mostram também o resultado de cada atualização posterior.
 - A publicação desta rodada cobre o código no GitHub. O deploy do site e a ativação da coleta na Vercel ficam com o Felipe. Mantive [localhost:3000](http://localhost:3000/) em execução e conferi HTTP 200 nas 20 páginas e em 14 arquivos, incluindo o currículo atualizado.
+
+## Rodada 6
+
+### Tarefa 19 — Publicação no GitHub Pages
+
+- O site está no ar em [https://felipefernandes777.github.io/portfolio-terminal/](https://felipefernandes777.github.io/portfolio-terminal/). Ativei **GitHub Actions** como origem do Pages e confirmei HTTPS e o prefixo `/portfolio-terminal/`.
+- Disparei o [workflow de publicação](https://github.com/FelipeFernandes777/portfolio-terminal/actions/runs/47543873419) em `main` no commit `854912d`. Os jobs de build e deploy passaram. O build instalou as dependências, validou os tipos, passou nos 78 testes e gerou a exportação estática.
+- Conferi a URL no campo **Website** do repositório e coloquei os links PT e EN no topo do [README](README.md). O commit desta rodada atualiza apenas documentação. Para publicar futuras mudanças no site, executar novamente **Publish to GitHub Pages** em `main`. A publicação continua manual.
+
+| Verificação em produção | Resultado |
+| --- | --- |
+| [Raiz em português](https://felipefernandes777.github.io/portfolio-terminal/) e [versão inglesa](https://felipefernandes777.github.io/portfolio-terminal/en/) | HTTP 200, com `pt-BR` e `en` respectivamente. As 20 páginas responderam com HTTP 200. Conferi o prefixo nos links internos, canônicos, alternativos e recursos do HTML. Os 14 recursos distintos responderam com HTTP 200. |
+| [Projeto PuxaCRM](https://felipefernandes777.github.io/portfolio-terminal/projetos/puxacrm/) | Abri a pasta pelo terminal e li o case. A troca para [inglês](https://felipefernandes777.github.io/portfolio-terminal/en/projetos/puxacrm/) e a volta ao português preservaram a pasta e o prefixo. |
+| [Currículo](https://felipefernandes777.github.io/portfolio-terminal/curriculo.pdf) | HTTP 200, tipo PDF e conteúdo idêntico ao arquivo do repositório. |
+| Imagens do PuxaCRM | Os cinco WebPs responderam com HTTP 200 e coincidiram byte a byte com os originais. Conferi as miniaturas no navegador e abri e fechei a ampliação. |
+| [Prévia da página inicial](https://felipefernandes777.github.io/portfolio-terminal/previews/portfolio.png) e demais prévias | Os endereços Open Graph e Twitter apontam para o site publicado. Os oito PNGs responderam com HTTP 200 e medem 1200 × 630 pixels. |
+| Página 404 | Uma rota inexistente em subpasta retornou HTTP 404 com a mensagem bilíngue e `noindex`. Os links de retorno para PT e EN mantiveram o prefixo e responderam com HTTP 200. |
+
+A [CI do commit publicado](https://github.com/FelipeFernandes777/portfolio-terminal/actions/runs/47542844283) passou. O indicador abaixo acompanha o último push em `main`, incluindo o registro desta rodada.
+
+[![CI de main](https://github.com/FelipeFernandes777/portfolio-terminal/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/FelipeFernandes777/portfolio-terminal/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush)

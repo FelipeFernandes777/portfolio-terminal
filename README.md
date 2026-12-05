@@ -1,10 +1,12 @@
 # Felipe Fernandes · Terminal portfolio
 
+[**Abrir portfólio em português**](https://felipefernandes777.github.io/portfolio-terminal/) · [**View portfolio in English**](https://felipefernandes777.github.io/portfolio-terminal/en/)
+
 A bilingual portfolio that behaves like a macOS terminal. Visitors can type commands, click files and suggestions, or switch to a visual page with the same projects, work history and recommendations. Next.js exports the whole site as static files.
 
 ![English terminal showing Felipe’s introduction, technology badges, folders and clickable suggestions](docs/terminal.webp)
 
-**Resumo em português.** O portfólio funciona como um terminal do macOS e também tem um modo visual. Rode `npm ci` e `npm run dev` para abrir a versão em português em [localhost:3000](http://localhost:3000/). Use `lang en` ou o seletor PT/EN para trocar de idioma. O build gera o site estático em `out/`. Antes de publicar, configure `NEXT_PUBLIC_SITE_URL` com a URL pública completa.
+**Resumo em português.** O portfólio funciona como um terminal do macOS e também tem um modo visual. Rode `npm ci` e `npm run dev` para abrir a versão em português em [localhost:3000](http://localhost:3000/). Use `lang en` ou o seletor PT/EN para trocar de idioma. O build gera o site estático em `out/`. No GitHub Pages, o fluxo de publicação configura `NEXT_PUBLIC_SITE_URL` automaticamente.
 
 ## Run locally
 
@@ -81,22 +83,25 @@ Vitest covers commands, completion, Markdown and language parity. The last comma
 
 Set these in the hosting project or in an ignored `.env.local` for local builds. Both values are public in the exported site. Never put API keys or account credentials here. Rebuild after changing them. If Cloudflare already injects its beacon, leave the token unset to avoid counting visits twice.
 
-## Deploy on Vercel
+## Publish updates on GitHub Pages
+
+GitHub Pages hosts this portfolio. The repository already uses **GitHub Actions** as its source in **Settings → Pages**.
+
+1. Push the changes to `main` and check that CI passes.
+2. In **Actions → [Publish to GitHub Pages](https://github.com/FelipeFernandes777/portfolio-terminal/actions/workflows/pages.yml)**, select **Run workflow** on `main`. Publication is manual.
+3. After the deploy job finishes, check the [Portuguese homepage](https://felipefernandes777.github.io/portfolio-terminal/), [English homepage](https://felipefernandes777.github.io/portfolio-terminal/en/) and [résumé](https://felipefernandes777.github.io/portfolio-terminal/curriculo.pdf).
+
+The [workflow](.github/workflows/pages.yml) reads the Pages URL, sets `NEXT_PUBLIC_SITE_URL`, runs the checks and deploys `out/`. The build derives the [Next.js base path](https://nextjs.org/docs/app/api-reference/config/next-config-js/basePath) from that URL. Here the prefix is `/portfolio-terminal`. Run the workflow again after changing the site or its domain.
+
+For optional Cloudflare analytics, add `NEXT_PUBLIC_CF_BEACON_TOKEN` as a repository Actions variable before publishing. The Pages build skips Vercel Analytics.
+
+## Optional deployment on Vercel
 
 1. Import the repository into a Vercel personal project and select the Next.js preset. Check the [Hobby plan terms](https://vercel.com/docs/plans/hobby) for your use.
 2. Keep the repository root as the project root, use Node.js 24 and leave the Next.js build and output defaults in place.
 3. Set `NEXT_PUBLIC_SITE_URL` to the production origin, for example `https://your-project.vercel.app`.
 4. Enable [Web Analytics](https://vercel.com/docs/analytics/quickstart) in the Vercel project. Keep [system environment variables](https://vercel.com/docs/environment-variables/system-environment-variables) exposed to the build. The shared layout loads Vercel Analytics for both languages when `VERCEL=1`. Cloudflare remains optional and independent.
 5. Deploy, visit the site and check the Analytics dashboard for a page view. Open `/en/`, a nested project and the résumé. Check the page source for the final sharing URL. When adding a custom domain, update the URL and redeploy.
-
-## Deploy on GitHub Pages
-
-1. Push the repository with the [manual Pages workflow](.github/workflows/pages.yml). In **Settings → Pages**, select **GitHub Actions** as the source.
-2. For optional Cloudflare analytics, add `NEXT_PUBLIC_CF_BEACON_TOKEN` as a repository Actions variable. The Pages build skips Vercel Analytics.
-3. In **Actions → Publish to GitHub Pages**, choose **Run workflow** on the branch to publish.
-4. The workflow reads the configured Pages URL, runs the checks, builds and uploads `out/`, then deploys it. Run it again after content or domain changes.
-
-For a project site such as `https://account.github.io/portfolio-terminal/`, the build derives `/portfolio-terminal` as the [Next.js base path](https://nextjs.org/docs/app/api-reference/config/next-config-js/basePath). A root domain uses an empty prefix. The [Pages deployment workflow](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) runs only when requested. Regular CI never publishes.
 
 ## License
 
