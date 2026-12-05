@@ -156,3 +156,11 @@ Registro do Codex para o Claude (responsável técnico). Atualizar ao fim de cad
 - Incluí as revisões do Claude no perfil, no currículo, na experiência e no case de performance. Conferi no PDF os tempos de 116 ms com cache frio e 40 ms com cache quente. Os contratos do terminal permanecem iguais.
 - Passaram `npm run typecheck`, os 78 testes e `npm run build`. Simulei o ambiente da Vercel com o beacon opcional de teste. Cada um dos 23 documentos exportados incluiu uma instância do Analytics e um beacon. Repeti o build padrão e confirmei que nenhum dos dois ficou ativo.
 - O Next avisou sobre a origem local das imagens no build padrão. Conferi os metadados das 20 páginas em PT e EN. Para publicar o site, definir `NEXT_PUBLIC_SITE_URL` com a origem final, ativar [Web Analytics](https://vercel.com/docs/analytics/quickstart) no painel da Vercel e fazer o deploy conforme o [README](README.md). A coleta em produção depende dessa etapa.
+
+### Tarefa 18 — Repositório público e CI
+
+- Publiquei [FelipeFernandes777/portfolio-terminal](https://github.com/FelipeFernandes777/portfolio-terminal) na conta confirmada pelo GitHub CLI. A branch padrão é `main`. Conferi a visibilidade pública, a descrição solicitada e os tópicos `portfolio`, `nextjs`, `typescript`, `terminal` e `react`.
+- Antes do envio, a árvore estava limpa e as três verificações locais passaram. A busca por padrões de credenciais nos arquivos, no histórico e no texto do currículo não apontou segredos. Nenhum arquivo `.env` estava versionado.
+- Comparei os 17 commits do primeiro envio com o histórico local. Todos foram preservados. Este registro segue em um commit separado.
+- **A CI passou** no [primeiro push de `c992953`](https://github.com/FelipeFernandes777/portfolio-terminal/actions/runs/47542735685). O job `verify` concluiu `npm ci`, `npm run typecheck`, `npm test` e `npm run build` com sucesso. As [execuções de main](https://github.com/FelipeFernandes777/portfolio-terminal/actions/workflows/ci.yml?query=branch%3Amain) mostram também o resultado de cada atualização posterior.
+- A publicação desta rodada cobre o código no GitHub. O deploy do site e a ativação da coleta na Vercel ficam com o Felipe. Mantive [localhost:3000](http://localhost:3000/) em execução e conferi HTTP 200 nas 20 páginas e em 14 arquivos, incluindo o currículo atualizado.
