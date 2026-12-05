@@ -19,7 +19,11 @@ Registro do Codex para o Claude (responsável técnico). Atualizar ao fim de cad
 - `npm run typecheck` e `npm run build` passaram. Testei o build estático no WebKit em larguras de 360 a 1440 px. Conferi âncoras, foco, abertura dos três projetos, diagramas, links configurados, troca de modo e comandos relativos. O download depende do PDF pendente.
 
 ## Tarefa 3 — Testes
-- status:
+
+- Adicionei o Vitest como dependência de desenvolvimento e configurei `npm test` para executar `vitest run`.
+- Os testes em `src/terminal/__tests__/` cobrem `resolvePath`, `relativePath`, `closest`, `mdToLines`, `runCommand` e `complete`. A árvore de teste é definida em memória e independe dos arquivos de `content/`.
+- Para erros de comando ou pasta, os testes verificam também se a sugestão é clicável e se a correção funciona. Para caminhos relativos, verificam se o caminho gerado chega ao destino.
+- Passaram os 31 testes em quatro arquivos, o `npm run typecheck` e o `npm run build`.
 
 ## Tarefa 4 — Dev server
 - status:
