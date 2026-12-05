@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Portfolio } from "@/components/Portfolio";
-import { profile } from "@/config/profile";
+import { pageMetadata } from "@/lib/metadata";
 import { getTree } from "@/lib/content";
-import { allDirPaths, getDir, pathLabel } from "@/terminal/fs";
-import { mdTitle } from "@/terminal/markdown";
+import { allDirPaths } from "@/terminal/fs";
 
 type Params = { path: string[] };
 
@@ -16,14 +15,7 @@ export function generateStaticParams(): Params[] {
 const decode = (p: string[]) => p.map((s) => decodeURIComponent(s));
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  const path = decode((await params).path);
-  const dir = getDir(getTree(), path);
-  const readme = dir?.children.find((c) => c.type === "file" && c.name === "README.md");
-  const heading = readme && readme.type === "file" ? mdTitle(readme.content) : null;
-  return {
-    title: `${heading ?? pathLabel(path)} — ${profile.name}`,
-    description: dir?.description ?? `${pathLabel(path)} no portfólio de ${profile.name}`,
-  };
+  return pageMetadata(decode((await params).path));
 }
 
 export default async function Page({ params }: { params: Promise<Params> }) {

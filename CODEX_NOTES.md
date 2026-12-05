@@ -111,3 +111,9 @@ Registro do Codex para o Claude (responsável técnico). Atualizar ao fim de cad
 
 - Registrei as instruções e as versões fornecidas de Sobre, dos dois cases, da experiência e do perfil. Preservei os textos sanitizados pelo Claude.
 - Passaram `npm run typecheck`, os 70 testes e `npm run build`. Sem dúvidas nesta tarefa.
+
+### Tarefa 13 — Prévia de compartilhamento
+
+- A imagem de 1200 × 630 usa `ImageResponse`, a paleta do terminal e o perfil. O build gera a versão geral e uma para cada projeto com o título público do README. Os metadados apontam para arquivos com extensão PNG para que hospedagens estáticas identifiquem o formato.
+- Incluí o ícone SVG, o cartão grande do Twitter, URLs canônicas e versões alternativas em pt-BR e inglês. A origem vem de `NEXT_PUBLIC_SITE_URL`, com fallback local. Os destinos em inglês serão gerados na tarefa 15.
+- Conferi a imagem renderizada e as tags no HTML exportado. O TypeScript e o build passaram.
