@@ -3,17 +3,29 @@ import { parseBlocks } from "@/terminal/markdown";
 import type { DirNode } from "@/terminal/types";
 import { linkedinSource, QuoteCard } from "./Markdown";
 
-export function Recommendations({ root, onCommand }: { root: DirNode; onCommand: (command: string) => void }) {
+interface Props {
+  root: DirNode;
+  title: string;
+  onCommand: (command: string) => void;
+}
+
+export function Recommendations({ root, title, onCommand }: Props) {
   const index = getNode(root, ["indicacoes", "README.md"]);
   if (index?.type !== "file") return null;
   const quotes = parseBlocks(index.content).filter((block) => block.kind === "quote");
   const linkedin = linkedinSource(index.content);
 
   return (
-    <div className="gui-recommendation-grid">
-      {quotes.map((quote, i) => (
-        <QuoteCard key={i} quote={quote} linkedin={linkedin} onCommand={onCommand} />
-      ))}
-    </div>
+    <>
+      <header className="gui-recommendation-heading">
+        <h2>{title}</h2>
+        <span>{quotes.length} {quotes.length === 1 ? "recomendação" : "recomendações"}</span>
+      </header>
+      <div className="gui-recommendation-grid">
+        {quotes.map((quote, i) => (
+          <QuoteCard key={i} quote={quote} linkedin={linkedin} onCommand={onCommand} />
+        ))}
+      </div>
+    </>
   );
 }

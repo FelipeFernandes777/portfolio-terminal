@@ -90,3 +90,17 @@ Registro do Codex para o Claude (responsável técnico). Atualizar ao fim de cad
 - A dica tem atalhos clicáveis para `help` e `gui`. As sugestões ganharam ícones. Clareei o cinza secundário para facilitar a leitura. A preferência de movimento reduzido também dispensa as pausas da abertura, a rolagem suave e o piscar do cursor.
 - Erros usam ✖ e ações bem-sucedidas usam ✔. O site consegue confirmar o preparo do e-mail e a solicitação do download. O envio e a gravação dependem do aplicativo e do navegador.
 - Passaram os 68 testes e o TypeScript. No WebKit, conferi a apresentação em 360, 479, 480 e 1200 px, a repetição do banner, os títulos, os erros e os dois botões da dica. Interceptei o download e o `mailto:` no teste para verificar as ações sem abrir aplicativos externos. Sem dúvidas pendentes.
+
+### Tarefa 11 — Indicações em destaque
+
+- O contador do modo visual usa o total de blocos de citação do índice, com singular e plural. A seção é a maior da página. Até 760 px, os cartões ficam em uma coluna. Acima disso, o navegador equilibra duas colunas, mantendo cada cartão inteiro e a ordem de leitura de cima para baixo.
+- Mantive `cd indicacoes` na barra da raiz. Os comandos `indicacoes` e `recomendacoes` já abriam o README inteiro. Acrescentei testes para garantir que os dois preservem todas as citações e seus parágrafos mesmo fora da pasta.
+- O terminal posiciona a leitura no início da saída com título ou citação. Ao digitar, a rolagem volta ao prompt. Limitei a rolagem à janela para que a animação inicial não desloque a linha do comando no celular.
+- No WebKit, comparei os 25 parágrafos das nove indicações com o índice, incluindo assinaturas e destinos do LinkedIn. Conferi a abertura por comando, por clique e por [acesso direto](http://localhost:3000/indicacoes/). Testei a disposição dos cartões entre 360 e 1440 px, inclusive na exportação estática.
+
+### Entrega da rodada 3
+
+- Passaram `npm run typecheck`, `npm test` (70 testes) e `npm run build`. As dez páginas e o currículo responderam com HTTP 200. O PDF servido e o exportado são idênticos ao original.
+- O servidor de desenvolvimento segue em [localhost:3000](http://localhost:3000). Encerrei o servidor temporário usado para testar a exportação.
+- Durante a rodada apareceu uma edição em `content/sobre/README.md`. Deixei essa alteração intacta e fora dos três commits. Ela já aparece no servidor local e no build que validei.
+- Sem dúvidas pendentes.

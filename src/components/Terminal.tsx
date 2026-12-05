@@ -67,6 +67,8 @@ export function Terminal({ root, onModeChange }: Props) {
   const contactRef = useRef<{ step: number; data: Record<string, string> } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
+  const lastOutputRef = useRef<HTMLDivElement>(null);
+  const lastEntryId = useRef(0);
 
   const push = useCallback((e: NewEntry) => {
     const entry = { ...e, id: ++idRef.current };
@@ -293,10 +295,23 @@ export function Terminal({ root, onModeChange }: Props) {
     return () => window.removeEventListener("popstate", onPop);
   }, [root, push, changeDir]);
 
-  // rola sempre para o fim
+  // Abre textos pelo início. Ao voltar a digitar, acompanha o prompt normalmente.
   useLayoutEffect(() => {
-    const el = screenRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    const screen = screenRef.current;
+    if (!screen) return;
+    const last = entries.at(-1);
+    const fresh = last?.id !== lastEntryId.current;
+    lastEntryId.current = last?.id ?? 0;
+    const output = lastOutputRef.current;
+    if (fresh && output && last?.kind === "output" &&
+      last.lines.some(([first]) => first?.block === "title" || first?.block === "quote")) {
+      const command = output.previousElementSibling;
+      const start = command instanceof HTMLElement && command.classList.contains("prompt-line") ? command : output;
+      const padding = parseFloat(getComputedStyle(screen).paddingTop);
+      screen.scrollTo({ top: start.offsetTop - padding, behavior: "instant" });
+      return;
+    }
+    screen.scrollTop = screen.scrollHeight;
   }, [entries, prompt]);
 
   // ---------- teclado ----------
@@ -358,7 +373,7 @@ export function Terminal({ root, onModeChange }: Props) {
               <span className="c-text">{e.input}</span>
             </div>
           ) : (
-            <div key={e.id} className="output">
+            <div key={e.id} className="output" ref={e === entries.at(-1) ? lastOutputRef : null}>
               {e.lines.map((l, i) => (
                 <LineView key={i} line={l} delay={Math.min(i, 40) * 16} onCommand={(c) => typeAndRun(c, { fromClick: true })} />
               ))}

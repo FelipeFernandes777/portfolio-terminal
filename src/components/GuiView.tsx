@@ -125,8 +125,7 @@ export function GuiView({ root, onTerminal }: Props) {
       </section>
 
       <section id="indicacoes" className="gui-section gui-recommendations">
-        <h2>{sections.indicacoes}</h2>
-        <Recommendations root={root} onCommand={(cmd) => openTerminal(["indicacoes"], cmd)} />
+        <Recommendations root={root} title={sections.indicacoes} onCommand={(cmd) => openTerminal(["indicacoes"], cmd)} />
       </section>
 
       <section id="formacao" className="gui-section">

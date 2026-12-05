@@ -119,6 +119,24 @@ describe("atalhos do portfólio", () => {
     expect(runCommand(command, ctx).lines?.[0][0].text).toBe("Texto completo");
   });
 
+  it.each(["indicacoes", "recomendacoes"])("%s mostra o índice inteiro, na ordem e sem depender de arquivos individuais", (alias) => {
+    const content = [
+      "# Indicações", "> [!destaque] Em destaque",
+      ":::quote A | Equipe", "Primeiro parágrafo.", "", "Segundo parágrafo.", ":::",
+      ":::quote B | Projeto", "Última indicação.", ":::",
+    ].join("\n");
+    const root: DirNode = {
+      type: "dir", name: "~", children: [{
+        type: "dir", name: "indicacoes", children: [{ type: "file", name: "README.md", content }],
+      }],
+    };
+    const { lines } = runCommand(alias, { ...ctx, root });
+    expect(lines?.map(([first]) => first.block)).toEqual(["title", "callout", "quote", "quote"]);
+    const text = lines?.flat().map((seg) => seg.text).join("");
+    expect(text).toContain("Primeiro parágrafo.\n\nSegundo parágrafo.\n\n— A");
+    expect(text).toContain("Última indicação.\n\n— B");
+  });
+
   it("curriculo usa o download da raiz", () => {
     expect(runCommand("curriculo", ctx).open).toEqual({ href: "/curriculo.pdf", download: true });
   });
