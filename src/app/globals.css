@@ -509,7 +509,7 @@ body:has(.mode-gui) {
   cursor: pointer;
 }
 
-.gui :where(a, .gui-markdown button, .gui-close) {
+.gui :where(a, .gui-markdown button, .gui-close, .gui-toggle) {
   color: var(--doc-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -711,19 +711,27 @@ body:has(.mode-gui) {
   padding: 0;
 }
 
-.gui-timeline li {
+.gui-timeline > li {
   position: relative;
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  padding: 0 0 24px 24px;
+  padding: 0 0 28px 24px;
 }
 
-.gui-timeline li:last-child {
+.gui-timeline .gui-toggle {
+  margin-top: 6px;
+}
+
+.gui-experience-details {
+  margin-top: 16px;
+  padding: 20px;
+  border: 1px solid var(--doc-line);
+  border-radius: var(--radius-window);
+}
+
+.gui-timeline > li:last-child {
   padding-bottom: 0;
 }
 
-.gui-timeline li:not(:last-child)::before {
+.gui-timeline > li:not(:last-child)::before {
   content: "";
   position: absolute;
   inset: 12px auto -12px 4px;
@@ -731,7 +739,7 @@ body:has(.mode-gui) {
   background: var(--doc-line);
 }
 
-.gui-timeline li::after {
+.gui-timeline > li::after {
   content: "";
   position: absolute;
   top: 8px;
@@ -745,6 +753,59 @@ body:has(.mode-gui) {
 .gui-year {
   font: 14px/24px var(--mono);
   color: var(--doc-muted);
+}
+
+.gui-recommendations {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gui-recommendation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.gui-recommendation-grid:has([aria-expanded="true"]) {
+  align-items: start;
+}
+
+.gui-recommendation {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background: var(--doc-bg);
+  border: 1px solid var(--doc-line);
+  border-radius: var(--radius-window);
+}
+
+.gui-recommendation h3 {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+.gui-recommendation header p {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.gui-recommendation > blockquote:first-of-type {
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.gui-recommendation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: auto;
+}
+
+.gui-recommendation > blockquote:last-of-type {
+  border-top: 1px solid var(--doc-line);
+  padding-top: 16px;
 }
 
 .gui-pending {
@@ -828,12 +889,6 @@ body:has(.mode-gui) {
   .gui-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-
-@media (max-width: 760px) {
-  .gui {
-    padding-top: max(24px, env(safe-area-inset-top));
-  }
 
   .gui-nav {
     grid-template-columns: 1fr auto;
@@ -849,9 +904,20 @@ body:has(.mode-gui) {
   .gui-links a {
     padding: 10px 0;
   }
+}
+
+@media (max-width: 760px) {
+  .gui {
+    padding-top: max(24px, env(safe-area-inset-top));
+  }
 
   .gui-hero {
     margin: 40px 0;
+  }
+
+  .gui-recommendation-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
 
   .gui-section {
@@ -862,12 +928,19 @@ body:has(.mode-gui) {
 }
 
 @media (max-width: 620px) {
+  .gui-links {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    row-gap: 0;
+  }
+
   .gui-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 
   .gui-card,
+  .gui-recommendation,
   .gui-case {
     padding: 20px;
   }

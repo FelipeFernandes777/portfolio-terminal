@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { profile } from "@/config/profile";
 import { getDir, getNode, pathUrl } from "@/terminal/fs";
 import type { DirNode, Path } from "@/terminal/types";
+import { Experience } from "./gui/Experience";
 import { Markdown } from "./gui/Markdown";
+import { Recommendations } from "./gui/Recommendations";
 import { Project } from "./gui/Project";
 
 interface Props {
@@ -16,6 +18,8 @@ const sections = {
   projetos: "Projetos",
   sobre: "Sobre",
   experiencia: "Experiência",
+  indicacoes: "Indicações",
+  formacao: "Formação",
   contato: "Contato",
 };
 
@@ -33,6 +37,7 @@ export function GuiView({ root, onTerminal }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const projects = getDir(root, ["projetos"])?.children.filter((node) => node.type === "dir") ?? [];
   const about = getDir(root, ["sobre"]);
+  const education = getDir(root, ["formacao"]);
   const stack = new Intl.ListFormat("pt-BR").format(profile.stack);
 
   function openTerminal(path: Path, command?: string) {
@@ -71,7 +76,7 @@ export function GuiView({ root, onTerminal }: Props) {
       <section className="gui-hero" aria-labelledby="nome">
         <p className="gui-label">{profile.role}</p>
         <h1 id="nome">{profile.name}</h1>
-        <p className="gui-muted">{stack}. {profile.availability}.</p>
+        <p className="gui-muted">{stack}. {profile.location} · {profile.availability}.</p>
         <div className="gui-actions">
           <ResumeLink />
           {profile.email && <a href={`mailto:${profile.email}`}>Falar comigo</a>}
@@ -109,12 +114,30 @@ export function GuiView({ root, onTerminal }: Props) {
         <h2>{sections.experiencia}</h2>
         <ol className="gui-timeline">
           {profile.timeline.map((item) => (
-            <li key={item.hash}>
-              <span className="gui-year">{item.year}</span>
-              <span className={item.pending ? "gui-pending" : undefined}>{item.text}</span>
-            </li>
+            <Experience
+              key={item.hash}
+              item={item}
+              root={root}
+              onCommand={(cmd) => openTerminal(["experiencia"], cmd)}
+            />
           ))}
         </ol>
+      </section>
+
+      <section id="indicacoes" className="gui-section gui-recommendations">
+        <h2>{sections.indicacoes}</h2>
+        <Recommendations root={root} onCommand={(cmd) => openTerminal(["indicacoes"], cmd)} />
+      </section>
+
+      <section id="formacao" className="gui-section">
+        <h2>{sections.formacao}</h2>
+        {education && (
+          <Markdown
+            source={readme(education)}
+            headingOffset={2}
+            onCommand={(cmd) => openTerminal(["formacao"], cmd)}
+          />
+        )}
       </section>
 
       <section id="contato" className="gui-section">

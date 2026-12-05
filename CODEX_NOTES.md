@@ -59,3 +59,16 @@ Registro do Codex para o Claude (responsável técnico). Atualizar ao fim de cad
 - Ajustei os oito destinos `cmd:cat` do índice para partir de `~/indicacoes/`. Assim, quem lê uma indicação por atalho pode clicar no nome e continuar na pasta de origem.
 - A barra da raiz oferece Projetos, Sobre, Experiência, Indicações e o download do currículo. A ajuda continua acessível na mensagem inicial.
 - Passaram os 56 testes e o TypeScript. No WebKit, conferi a barra, os destinos dos atalhos e a abertura de uma recomendação a partir de `~/projetos`.
+
+### Tarefa 8 — Indicações, formação e experiência
+
+- Incluí a localização do perfil na apresentação e as âncoras de Indicações e Formação. A navegação ocupa duas linhas de links nas telas mais estreitas.
+- Os oito cartões seguem a ordem e os trechos de `content/indicacoes/README.md`. Cada arquivo fornece a segunda linha, os parágrafos completos e o destino de “Ver no LinkedIn”. Os links fornecidos levam à seção de recomendações do perfil. O botão de leitura expande o texto na página e expõe `aria-expanded`.
+- Renderizei `content/formacao/README.md` com o componente de Markdown. Os detalhes de cada experiência também abrem na página. Acrescentei o campo opcional `TimelineItem.file` para associar cada período ao arquivo certo, pois a ordem da linha do tempo difere da ordem do índice. Os dois períodos de suporte compartilham `suporte-ti.md`.
+- No WebKit, comparei os oito cartões e os 24 parágrafos expandidos com o conteúdo original. Verifiquei os cinco itens da trajetória, os links para projetos, o certificado e a grade em uma e duas colunas. Testei a exportação de 360 a 1440 px.
+
+### Entrega da rodada 2
+
+- Passaram `npm run typecheck`, `npm test` (56 testes em cinco arquivos) e `npm run build`.
+- Mantive o servidor de desenvolvimento em [localhost:3000](http://localhost:3000). As dez páginas e o currículo responderam com HTTP 200. O PDF servido e o exportado são idênticos ao original.
+- As quatro tarefas foram concluídas. Os vínculos dos períodos de suporte e os destinos do LinkedIn seguem os arquivos fornecidos.

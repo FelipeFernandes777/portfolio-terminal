@@ -6,6 +6,8 @@ export interface TimelineItem {
   /** Período, ex.: "nov/2025 – dez/2026". */
   year: string;
   text: string;
+  /** Arquivo de detalhes em content/experiencia. Dois períodos podem compartilhar o mesmo relato. */
+  file?: string;
   head?: boolean;
   pending?: boolean;
 }
@@ -30,11 +32,11 @@ export const profile = {
   github: "https://github.com/FelipeFernandes777",
   resume: "/curriculo.pdf",
   timeline: [
-    { hash: "a3f9c21", year: "nov/2025 – dez/2026", text: "Trade Arena · Desenvolvedor Full-Stack Pleno: p99 de 14,6 s → 800–900 ms, K8s na AWS", head: true },
-    { hash: "7b1e0aa", year: "mai/2025 – out/2025", text: "RJ Digital · Desenvolvedor Web Júnior: Next.js, React, Node.js, Spring Boot" },
-    { hash: "c45d2f9", year: "nov/2023 – mai/2025", text: "Instituto Faculeste e Faculdade Iguaçu · Técnico de Informática" },
-    { hash: "e71b0d4", year: "2022 – atual", text: "Freelancer · PuxaCRM em produção, sistemas sob medida, automações" },
-    { hash: "41d7aa0", year: "set/2022 – ago/2023", text: "EducaMinas · Técnico de Informática: suporte, redes e infraestrutura" },
+    { hash: "a3f9c21", file: "trade-arena.md", year: "nov/2025 – dez/2026", text: "Trade Arena · Desenvolvedor Full-Stack Pleno: p99 de 14,6 s → 800–900 ms, K8s na AWS", head: true },
+    { hash: "7b1e0aa", file: "rj-digital.md", year: "mai/2025 – out/2025", text: "RJ Digital · Desenvolvedor Web Júnior: Next.js, React, Node.js, Spring Boot" },
+    { hash: "c45d2f9", file: "suporte-ti.md", year: "nov/2023 – mai/2025", text: "Instituto Faculeste e Faculdade Iguaçu · Técnico de Informática" },
+    { hash: "e71b0d4", file: "freelancer.md", year: "2022 – atual", text: "Freelancer · PuxaCRM em produção, sistemas sob medida, automações" },
+    { hash: "41d7aa0", file: "suporte-ti.md", year: "set/2022 – ago/2023", text: "EducaMinas · Técnico de Informática: suporte, redes e infraestrutura" },
   ] as TimelineItem[],
   pods: [
     { name: "spring-boot-api", where: "Trade Arena · PuxaCRM · RJ Digital" },
