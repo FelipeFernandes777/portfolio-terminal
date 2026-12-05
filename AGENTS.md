@@ -229,3 +229,23 @@ classes, tenants, SHAs, custos ou qualquer identificador interno.
 
 ### Entrega
 Um commit por tarefa, tudo passando, seção "Rodada 4" no `CODEX_NOTES.md`, dev server em http://localhost:3000.
+
+---
+
+## Rodada 5 (a enviar depois da rodada 4)
+
+### Tarefa 17 — Vercel Web Analytics
+- O Felipe vai publicar na Vercel (plano Hobby: até 50 mil eventos/mês, sem cobrança; ao passar do limite a coleta só pausa).
+- Adicionar `@vercel/analytics` e `<Analytics />` no layout. Manter o beacon da Cloudflare como opcional (só com a variável).
+- Commitar também o conteúdo pendente do Claude (case de performance com números finais 116 ms / 40 ms,
+  `profile.ts`, `public/curriculo.pdf` atualizado).
+
+### Tarefa 18 — Repositório público no GitHub
+1. Depois da tarefa 17, com `npm run typecheck`, `npm test` e `npm run build` passando e a árvore limpa.
+2. Repositório **público** `FelipeFernandes777/portfolio-terminal` na conta do Felipe. Use `gh repo create
+   FelipeFernandes777/portfolio-terminal --public --source . --remote origin --push` se o `gh` estiver autenticado;
+   senão, informe exatamente o que falta (não peça nem digite senha ou token).
+3. Descrição: "Portfólio de Felipe Fernandes em forma de terminal do macOS · Next.js · TypeScript · PT/EN".
+   Topics: `portfolio`, `nextjs`, `typescript`, `terminal`, `react`.
+4. Branch principal `main`, histórico completo preservado (sem squash). Confirme que a CI rodou no GitHub e
+   registre o resultado e a URL do repositório no `CODEX_NOTES.md` (seção "Rodada 5").

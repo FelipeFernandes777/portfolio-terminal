@@ -147,3 +147,12 @@ Registro do Codex para o Claude (responsável técnico). Atualizar ao fim de cad
 - Passaram `npm run typecheck`, `npm test` (78 testes) e `npm run build`. A exportação final usa os arquivos atuais da pasta e a origem local padrão, sem identificador de teste.
 - Mantive [localhost:3000](http://localhost:3000/) em execução. As 20 páginas e os 14 arquivos verificados responderam com HTTP 200. Conferi os idiomas e comparei o PDF e os cinco WebPs servidos com os originais e a exportação.
 - Antes da publicação, configurar `NEXT_PUBLIC_SITE_URL` com a URL definitiva e incluir as revisões pendentes do Claude. Os cinco commits desta rodada deixam separadas as edições reservadas para a próxima. Removi apenas o trecho automático que o Next anexou ao AGENTS durante o reinício. Sem outras dúvidas.
+
+## Rodada 5
+
+### Tarefa 17 — Vercel Web Analytics e conteúdo revisado
+
+- Integrei `@vercel/analytics/next` no layout compartilhado por PT, EN e 404. O build inclui `<Analytics />` quando a Vercel fornece `VERCEL=1`. Assim o GitHub Pages e o servidor local evitam requisitar o script da Vercel. A Cloudflare continua independente e exige `NEXT_PUBLIC_CF_BEACON_TOKEN` com valor.
+- Incluí as revisões do Claude no perfil, no currículo, na experiência e no case de performance. Conferi no PDF os tempos de 116 ms com cache frio e 40 ms com cache quente. Os contratos do terminal permanecem iguais.
+- Passaram `npm run typecheck`, os 78 testes e `npm run build`. Simulei o ambiente da Vercel com o beacon opcional de teste. Cada um dos 23 documentos exportados incluiu uma instância do Analytics e um beacon. Repeti o build padrão e confirmei que nenhum dos dois ficou ativo.
+- O Next avisou sobre a origem local das imagens no build padrão. Conferi os metadados das 20 páginas em PT e EN. Para publicar o site, definir `NEXT_PUBLIC_SITE_URL` com a origem final, ativar [Web Analytics](https://vercel.com/docs/analytics/quickstart) no painel da Vercel e fazer o deploy conforme o [README](README.md). A coleta em produção depende dessa etapa.

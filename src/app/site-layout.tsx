@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { metadataBase } from "@/lib/metadata";
@@ -22,6 +23,7 @@ export function SiteLayout({ children, lang }: { children: React.ReactNode; lang
     <html lang={htmlLang(lang)} className={`${mono.variable} ${sans.variable}`}>
       <body>
         {children}
+        {process.env.VERCEL === "1" && <Analytics />}
         {token && (
           <script
             defer

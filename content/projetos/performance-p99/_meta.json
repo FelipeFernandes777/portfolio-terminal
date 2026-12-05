@@ -1,4 +1,4 @@
 {
-  "description": "p99 de 14,6 s → ~116 ms (40 ms com cache)",
+  "description": "p99 de 14,6 s → 116 ms (40 ms com cache quente)",
   "order": 2
 }

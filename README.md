@@ -85,13 +85,14 @@ Set these in the hosting project or in an ignored `.env.local` for local builds.
 
 1. Import the repository into a Vercel personal project and select the Next.js preset. Check the [Hobby plan terms](https://vercel.com/docs/plans/hobby) for your use.
 2. Keep the repository root as the project root, use Node.js 24 and leave the Next.js build and output defaults in place.
-3. Set `NEXT_PUBLIC_SITE_URL` to the production origin, for example `https://your-project.vercel.app`. Add the optional analytics token if needed.
-4. Deploy. When adding a custom domain, update the URL and redeploy. Open `/en/`, a nested project and the résumé. Check the page source for the final sharing URL.
+3. Set `NEXT_PUBLIC_SITE_URL` to the production origin, for example `https://your-project.vercel.app`.
+4. Enable [Web Analytics](https://vercel.com/docs/analytics/quickstart) in the Vercel project. Keep [system environment variables](https://vercel.com/docs/environment-variables/system-environment-variables) exposed to the build. The shared layout loads Vercel Analytics for both languages when `VERCEL=1`. Cloudflare remains optional and independent.
+5. Deploy, visit the site and check the Analytics dashboard for a page view. Open `/en/`, a nested project and the résumé. Check the page source for the final sharing URL. When adding a custom domain, update the URL and redeploy.
 
 ## Deploy on GitHub Pages
 
 1. Push the repository with the [manual Pages workflow](.github/workflows/pages.yml). In **Settings → Pages**, select **GitHub Actions** as the source.
-2. If using analytics, add `NEXT_PUBLIC_CF_BEACON_TOKEN` as a repository Actions variable.
+2. For optional Cloudflare analytics, add `NEXT_PUBLIC_CF_BEACON_TOKEN` as a repository Actions variable. The Pages build skips Vercel Analytics.
 3. In **Actions → Publish to GitHub Pages**, choose **Run workflow** on the branch to publish.
 4. The workflow reads the configured Pages URL, runs the checks, builds and uploads `out/`, then deploys it. Run it again after content or domain changes.
 

@@ -32,7 +32,7 @@ export const profile = {
   github: "https://github.com/FelipeFernandes777",
   resume: "/curriculo.pdf",
   timeline: [
-    { hash: "a3f9c21", file: "trade-arena.md", year: "nov/2025 – dez/2026", text: "Trade Arena · Desenvolvedor Full-Stack Pleno: estatísticas de 14,6 s → ~116 ms, homologação no EKS", head: true },
+    { hash: "a3f9c21", file: "trade-arena.md", year: "nov/2025 – dez/2026", text: "Trade Arena · Desenvolvedor Full-Stack Pleno: estatísticas de 14,6 s → 116 ms, homologação no EKS", head: true },
     { hash: "7b1e0aa", file: "rj-digital.md", year: "mai/2025 – out/2025", text: "RJ Digital · Desenvolvedor Web Júnior: Next.js, React, Node.js, Spring Boot" },
     { hash: "c45d2f9", file: "suporte-ti.md", year: "nov/2023 – mai/2025", text: "Instituto Faculeste e Faculdade Iguaçu · Técnico de Informática" },
     { hash: "e71b0d4", file: "freelancer.md", year: "2022 – atual", text: "Freelancer · PuxaCRM em produção, sistemas sob medida, automações" },
@@ -43,8 +43,7 @@ export const profile = {
     { name: "postgresql-0", where: "Trade Arena · PuxaCRM · RJ Digital" },
     { name: "redis-cache", where: "PuxaCRM" },
     { name: "valkey-cache", where: "Trade Arena (ElastiCache)" },
-    { name: "caffeine-cache", where: "Trade Arena" },
-    { name: "rabbitmq", where: "mensageria" },
+    { name: "rabbitmq", where: "PuxaCRM" },
     { name: "angular-frontend", where: "Trade Arena" },
     { name: "nextjs-frontend", where: "PuxaCRM · RJ Digital" },
     { name: "eks-homologacao", where: "Trade Arena (AWS)" },
