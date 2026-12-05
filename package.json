@@ -1,0 +1,23 @@
+{
+  "name": "portfolio-terminal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Portfólio de Felipe Fernandes em forma de terminal do macOS",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "npx serve out",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "latest",
+    "react": "latest",
+    "react-dom": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "typescript": "latest"
+  }
+}

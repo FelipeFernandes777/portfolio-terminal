@@ -1,0 +1,4 @@
+{
+  "description": "p99 de 14,6 s → 800–900 ms · PostgreSQL + Redis",
+  "order": 2
+}

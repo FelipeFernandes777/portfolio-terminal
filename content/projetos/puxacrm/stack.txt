@@ -1,0 +1,4 @@
+backend    Java · Spring Boot  [confirmar]
+banco      PostgreSQL · Redis
+frontend   Next.js · TypeScript
+infra      Docker · GitHub Actions · deploy blue/green
