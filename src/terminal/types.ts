@@ -6,6 +6,10 @@ export interface Seg {
   color?: Color;
   bold?: boolean;
   underline?: boolean;
+  italic?: boolean;
+  badge?: boolean;
+  /** O primeiro trecho pode indicar como apresentar o conjunto da linha. */
+  block?: "quote" | "callout" | "bar";
   /** Clicar no trecho digita e executa este comando. */
   cmd?: string;
   /** Clicar abre este link. */

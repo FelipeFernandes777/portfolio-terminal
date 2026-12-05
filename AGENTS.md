@@ -123,3 +123,59 @@ Essas mudanças estão no disco **sem commit**.
 ### Entrega
 Um commit por tarefa, `npm test` + `npm run build` passando, `CODEX_NOTES.md` atualizado com uma seção
 "Rodada 2", dev server rodando em http://localhost:3000.
+
+---
+
+## Rodada 3 (pedido do Felipe, 05/12 12h): mensagens mais bonitas e chamativas
+
+Contexto: o Claude atualizou o conteúdo (sem commit): 9ª indicação (`igor-tamberi.md`), `indicacoes/README.md`
+agora traz **todas as recomendações completas** (é para ser uma seção grande), cases do PuxaCRM, performance e K8s
+mais abertos, e `src/config/banner.ts` (ASCII "FELIPE"). O conteúdo já usa a sintaxe nova abaixo, que ainda
+não é renderizada. Implemente-a no terminal (`markdown.ts` + `LineView`/CSS) e no modo visual (`gui/Markdown.tsx`).
+
+### Tarefa 9 — Sintaxe nova de Markdown (motor + terminal + modo visual + testes)
+1. **Citação** (indicações):
+   ```
+   :::quote Nome | cargo · relação · data
+   parágrafo 1
+
+   parágrafo 2
+   :::
+   ```
+   Terminal: bloco com barra vertical colorida à esquerda (CSS no bloco, não caractere repetido, para quebrar
+   linha bem), aspas “ grandes no início, texto em `--term-text`, rodapé `— Nome` em amarelo negrito e o resto
+   em cinza. Espaço entre citações. Modo visual: card grande com o texto completo **visível por padrão**
+   (remova o "ler completa"), aspas decorativas, nome e cargo no rodapé, link para o LinkedIn.
+2. **Badges** `[[Java]]` → chip com fundo `--term-selection`, borda e cor por hash do texto (paleta do terminal).
+   No modo visual, pílulas.
+3. **Callout** `> [!destaque] texto` (também `[!info]` e `[!pendente]`): caixa com borda e fundo levemente
+   colorido (verde, azul, amarelo), ícone ★ / ℹ / ⚠ no início. No modo visual, mesmo estilo em tema claro.
+4. **Barras** em bloco ```` ```bars ```` com linhas `rótulo | valor | unidade`: barra horizontal proporcional ao
+   maior valor (até 40 colunas de `█`), a maior em vermelho, a menor em verde, as outras em amarelo, valor
+   formatado no fim (ex.: `14,6 s`, `900 ms`, `30 ms`). Animação: a barra "cresce" ao aparecer. No modo visual,
+   barras reais em CSS animadas ao entrar na tela.
+5. `*itálico*` → itálico.
+- Estender `Seg`/`Line` com o que precisar (ex.: `badge`, `italic`, um tipo de bloco por linha), mantendo
+  compatibilidade. Testes para cada sintaxe nova.
+
+### Tarefa 10 — Boot e mensagens mais chamativas
+- **Banner** de `src/config/banner.ts` antes do `whoami` no boot: gradiente vertical (uma cor por linha:
+  ciano → azul → roxo), aparece linha a linha. Em telas < 480px, trocar por uma versão compacta
+  (`felipe@portfolio` grande em negrito). Comando `banner` mostra de novo.
+- Logo abaixo do banner: linha com `profile.role` e badges da stack.
+- **Títulos `#`** no `cat`: em vez de `# Texto`, mostrar o texto em negrito roxo com um sublinhado `━━━` do
+  mesmo tamanho. `##`: `▸ Texto` em ciano negrito.
+- **Erros**: prefixo `✖` vermelho; **sucesso** (ex.: contato enviado, download): `✔` verde.
+- **Dica do boot** em caixa (`╭─ … ─╮`) com `help`, `gui` e "clique em qualquer item sublinhado".
+- Sugestões: chips com ícone por tipo (📁 pasta, 📄 arquivo, ↗ link, ⚙ comando).
+- Nada exagerado: precisa continuar legível e rápido. Respeitar `prefers-reduced-motion`.
+
+### Tarefa 11 — Indicações em destaque
+- Terminal: o comando `indicacoes` mostra o README completo (todas as citações).
+- Modo visual: seção Indicações vira a maior da página, com as 9 citações completas em coluna única no
+  celular e masonry de 2 colunas no desktop. Contador "9 recomendações" no topo (calculado, não fixo).
+- Na raiz, a barra de sugestões continua com `cd indicacoes`.
+
+### Entrega
+Um commit por tarefa (o 1º incluindo o conteúdo do Claude), `npm test` + `npm run build` passando,
+seção "Rodada 3" no `CODEX_NOTES.md`, dev server em http://localhost:3000.

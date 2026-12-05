@@ -223,6 +223,127 @@ body {
   text-decoration-thickness: 1px;
 }
 
+.badge {
+  display: inline-block;
+  max-width: 100%;
+  margin-block: 0.15em;
+  padding: 0.07em 0.55em;
+  background: var(--term-selection);
+  border: 1px solid color-mix(in srgb, currentColor 48%, transparent);
+  border-radius: var(--radius-chip);
+  font-size: 0.93em;
+  line-height: 1.6;
+}
+
+.gui .badge {
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 18%, var(--doc-card));
+  font-weight: 600;
+}
+
+.gui .badge > span {
+  color: color-mix(in srgb, currentColor 30%, var(--doc-text));
+}
+
+.tone-green { --tone: var(--term-green); }
+.tone-blue { --tone: var(--term-blue); }
+.tone-yellow { --tone: var(--term-yellow); }
+
+.callout {
+  position: relative;
+  padding: 0.75em 1em 0.75em 3em;
+  border: 1px solid color-mix(in srgb, var(--tone) 58%, var(--term-border));
+  border-radius: var(--radius-chip);
+  background: color-mix(in srgb, var(--tone) 8%, var(--term-window));
+}
+
+.callout .block-icon {
+  position: absolute;
+  left: 0.85em;
+  font-size: 1.25em;
+  color: var(--tone);
+}
+
+.gui .callout {
+  background: color-mix(in srgb, var(--tone) 14%, var(--doc-card));
+  border-color: color-mix(in srgb, var(--tone) 70%, var(--doc-muted));
+}
+
+.gui .callout .block-icon {
+  color: color-mix(in srgb, var(--tone) 40%, var(--doc-text));
+}
+
+.term-quote {
+  max-width: 78ch;
+  margin: 0.5em 0;
+  padding: 0.8em 1.15em;
+  border-left: 3px solid var(--term-cyan);
+  background: color-mix(in srgb, var(--term-cyan) 4%, transparent);
+  color: var(--term-text);
+  line-height: 1.65;
+}
+
+.term-quote .c-muted {
+  color: color-mix(in srgb, var(--term-muted) 65%, var(--term-text));
+}
+
+:is(.term-quote, .gui-recommendation) > .block-icon {
+  display: block;
+  height: 0.62em;
+  font: bold 3.8em/1 Georgia, serif;
+  user-select: none;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7ch;
+  align-items: center;
+  column-gap: 1ch;
+  margin-block: 0.6em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-label { grid-column: 1 / -1; }
+.bar-row strong { text-align: right; }
+.bar-track { container-type: inline-size; overflow: hidden; }
+.bar-fill { display: block; }
+
+.term-bar {
+  max-width: 48ch;
+}
+
+.term-bar .bar-fill {
+  width: max-content;
+  white-space: nowrap;
+  /* Menlo inclui o bloco █ na própria grade. Uma fonte substituta pode alargá-lo. */
+  font-family: Menlo, monospace;
+  font-size: min(1em, 4.1cqw);
+}
+
+.gui-bars {
+  padding: 0.5em 1em;
+  border: 1px solid var(--doc-line);
+  border-radius: var(--radius-window);
+}
+
+.gui-bars .bar-track,
+.gui-bars .bar-fill {
+  border-radius: 99px;
+  height: 0.65em;
+}
+
+.gui-bars .bar-track { background: var(--doc-line); }
+.gui-bars .bar-fill { background: color-mix(in srgb, currentColor 78%, var(--doc-text)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar-visible .bar-fill { animation: bar-in 480ms ease-out both; }
+}
+
+@keyframes bar-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
 .clickable {
   font: inherit;
   background: none;
@@ -765,47 +886,47 @@ body:has(.mode-gui) {
   gap: 24px;
 }
 
-.gui-recommendation-grid:has([aria-expanded="true"]) {
-  align-items: start;
-}
-
 .gui-recommendation {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
-  background: var(--doc-bg);
+  margin: 0;
+  min-width: 0;
+  padding: 28px;
+  background: var(--doc-card);
   border: 1px solid var(--doc-line);
   border-radius: var(--radius-window);
-}
-
-.gui-recommendation h3 {
-  font-size: 18px;
-  line-height: 26px;
-  font-weight: 600;
-}
-
-.gui-recommendation header p {
-  margin-top: 4px;
-  font-size: 14px;
-  line-height: 22px;
-}
-
-.gui-recommendation > blockquote:first-of-type {
   font-size: 17px;
-  line-height: 1.55;
+  line-height: 1.65;
 }
 
-.gui-recommendation-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  margin-top: auto;
+.gui-recommendation > .block-icon {
+  color: var(--doc-accent);
 }
 
-.gui-recommendation > blockquote:last-of-type {
-  border-top: 1px solid var(--doc-line);
+.gui-recommendation blockquote {
+  margin-top: 10px;
+  white-space: pre-line;
+}
+
+.gui-recommendation p + p {
+  margin-top: 1em;
+}
+
+.gui-recommendation figcaption {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin-top: 20px;
   padding-top: 16px;
+  border-top: 1px solid var(--doc-line);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.gui-recommendation strong {
+  font-size: 16px;
+}
+
+.gui-recommendation a {
+  margin-top: 6px;
 }
 
 .gui-pending {
@@ -838,7 +959,7 @@ body:has(.mode-gui) {
   padding-left: 1.5em;
 }
 
-.gui-markdown blockquote {
+.gui-markdown > blockquote {
   color: var(--doc-muted);
   padding-left: 16px;
   border-left: 3px solid var(--doc-line);

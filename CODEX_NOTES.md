@@ -72,3 +72,13 @@ Registro do Codex para o Claude (responsável técnico). Atualizar ao fim de cad
 - Passaram `npm run typecheck`, `npm test` (56 testes em cinco arquivos) e `npm run build`.
 - Mantive o servidor de desenvolvimento em [localhost:3000](http://localhost:3000). As dez páginas e o currículo responderam com HTTP 200. O PDF servido e o exportado são idênticos ao original.
 - As quatro tarefas foram concluídas. Os vínculos dos períodos de suporte e os destinos do LinkedIn seguem os arquivos fornecidos.
+
+## Rodada 3
+
+### Tarefa 9 — Markdown nos dois modos
+
+- Incluí o conteúdo e as instruções do Claude, a nona indicação, os três cases e a arte de `src/config/banner.ts`. O terminal e o modo visual compartilham a leitura dos blocos e a formatação dos valores.
+- Acrescentei os campos opcionais `Seg.italic`, `Seg.badge` e `Seg.block`. O primeiro trecho identifica linhas com apresentação especial, para manter parágrafos e assinatura na mesma citação e desenhar a borda em CSS. `Line` continua sendo um vetor de segmentos. As assinaturas de `runCommand` e `Result` foram preservadas.
+- Os cartões mostram o texto integral do índice e usam a URL da seção de recomendações do LinkedIn que ele fornece. Removi a expansão por clique. A cor de cada tecnologia vem do texto do badge.
+- As barras comparam segundos e milissegundos na mesma escala. Para manter os valores positivos pequenos visíveis, o mínimo é um bloco no terminal e dois pixels no modo visual. A animação ocorre quando a barra entra na tela e respeita a redução de movimento. Blocos de dados inválidos continuam legíveis como texto.
+- Passaram o TypeScript e os 65 testes. No WebKit, conferi os cartões, o case de desempenho e as larguras das barras em 360 e 1120 px. Usei Menlo com alternativa monoespaçada para o glifo `█`, que ultrapassava a coluna no celular. Sem dúvidas pendentes nesta tarefa.

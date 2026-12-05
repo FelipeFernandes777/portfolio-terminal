@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import type { Line, Seg } from "@/terminal/types";
+import { Badge, BarRow } from "./MarkdownParts";
 
 interface Props {
   line: Line;
@@ -15,6 +16,11 @@ function cls(seg: Seg) {
 }
 
 export function SegView({ seg, onCommand }: { seg: Seg; onCommand: (cmd: string) => void }) {
+  if (seg.badge) return <Badge text={seg.text} color={seg.color} />;
+  if (seg.italic) return <em className={cls(seg)}>{seg.text}</em>;
+  if (seg.block === "quote" || seg.block === "callout") {
+    return <span className={cls(seg) + " block-icon"} aria-hidden="true">{seg.text}</span>;
+  }
   if (seg.cmd) {
     const cmd = seg.cmd;
     return (
@@ -36,9 +42,13 @@ export function SegView({ seg, onCommand }: { seg: Seg; onCommand: (cmd: string)
 
 export function LineView({ line, onCommand, delay = 0 }: Props) {
   const style: CSSProperties | undefined = delay ? { animationDelay: `${delay}ms` } : undefined;
+  const block = line[0]?.block;
+  const extra = block === "callout" ? `callout tone-${line[0].color}` : block ? `term-${block}` : "";
   return (
-    <div className="line reveal" style={style}>
-      {line.length ? line.map((s, i) => <SegView key={i} seg={s} onCommand={onCommand} />) : " "}
+    <div className={`line reveal ${extra}`} style={style}>
+      {block === "bar" ? (
+        <BarRow label={line[0].text} color={line[1].color} value={line[2].text}>{line[1].text}</BarRow>
+      ) : line.length ? line.map((s, i) => <SegView key={i} seg={s} onCommand={onCommand} />) : " "}
     </div>
   );
 }

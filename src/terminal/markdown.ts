@@ -1,15 +1,14 @@
-import type { Line, Seg } from "./types";
+import type { Color, Line, Seg } from "./types";
 
-// Markdown mínimo para o `cat`:
-//  # títulos            -> roxo, negrito
-//  **negrito**          -> verde, negrito (use para resultados)
-//  `código`             -> azul
-//  [texto](https://...) -> link ciano
-//  [texto](cmd:cd x)    -> comando clicável
-//  [pendente] / [a escrever] no início da linha -> amarelo
-//  ```bloco```          -> preservado (diagramas ASCII); ```diagram colore caixas
+const palette = ["cyan", "green", "blue", "red", "purple", "yellow"] as const;
 
-const INLINE = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)/g;
+export function badge(text: string): Seg {
+  let hash = 0;
+  for (const char of text) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return { text, badge: true, color: palette[hash % palette.length] };
+}
+
+const INLINE = /\*\*(.+?)\*\*|`([^`\n]+)`|\[([^\]\n]+)\]\(([^)\n]+)\)|\[\[([^\]\n]+)\]\]|\*([^*\n]+)\*/g;
 
 export function inline(text: string): Seg[] {
   const out: Seg[] = [];
@@ -23,7 +22,8 @@ export function inline(text: string): Seg[] {
       const target = m[4];
       if (target.startsWith("cmd:")) out.push({ text: m[3], color: "blue", underline: true, cmd: target.slice(4) });
       else out.push({ text: m[3], color: "cyan", underline: true, href: target });
-    }
+    } else if (m[5] !== undefined) out.push(badge(m[5]));
+    else out.push({ text: m[6], italic: true, color: "text" });
     last = i + m[0].length;
   }
   if (last < text.length) out.push({ text: text.slice(last), color: "text" });
@@ -31,11 +31,10 @@ export function inline(text: string): Seg[] {
 }
 
 /** Num bloco ```diagram, o texto entre colchetes vira destaque: [Next.js] */
-function diagramLine(raw: string): Line {
+export function diagramLine(raw: string): Line {
   const out: Seg[] = [];
   const re = /\[([^\]]+)\]/g;
   let last = 0;
-  const palette = ["cyan", "green", "blue", "red", "purple", "yellow"] as const;
   let k = 0;
   for (const m of raw.matchAll(re)) {
     const i = m.index ?? 0;
@@ -47,39 +46,150 @@ function diagramLine(raw: string): Line {
   return out.length ? out : [{ text: " " }];
 }
 
+export interface Quote {
+  kind: "quote";
+  name: string;
+  details: string;
+  paragraphs: string[];
+}
+
+export interface Bar {
+  label: string;
+  value: string;
+  ratio: number;
+  color: "red" | "yellow" | "green";
+}
+
+const callouts = {
+  destaque: { icon: "★", color: "green" },
+  info: { icon: "ℹ", color: "blue" },
+  pendente: { icon: "⚠", color: "yellow" },
+} as const;
+
+type Block =
+  | Quote
+  | { kind: "text"; lines: string[] }
+  | { kind: "code"; language: string; lines: string[] }
+  | { kind: "callout"; text: string; icon: string; color: Color }
+  | { kind: "bars"; rows: Bar[] };
+
+const number = new Intl.NumberFormat("pt-BR", { maximumSignificantDigits: 12 });
+
+function parseBars(lines: string[]): Bar[] | null {
+  const data = [];
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const parts = line.split("|").map((part) => part.trim());
+    const [label, raw, unit] = parts;
+    if (parts.length !== 3 || !label || !/^\d+(?:[.,]\d+)?$/.test(raw)) return null;
+    const amount = Number(raw.replace(",", "."));
+    // Compara tempos em ms, mesmo quando o autor mistura s e ms.
+    const size = unit === "s" ? amount * 1000 : amount;
+    if (!Number.isFinite(size)) return null;
+    const value = unit === "ms" && amount >= 1000
+      ? `${number.format(amount / 1000)} s`
+      : `${number.format(amount)} ${unit}`.trim();
+    data.push({ label, size, value });
+  }
+  if (!data.length) return null;
+  const sizes = data.map(({ size }) => size);
+  const max = Math.max(...sizes);
+  const min = Math.min(...sizes);
+  return data.map(({ label, value, size }) => ({
+    label, value,
+    ratio: max ? size / max : 0,
+    color: size === min ? "green" : size === max ? "red" : "yellow",
+  }));
+}
+
+/** Os dois modos compartilham os limites dos blocos, inclusive os trechos literais. */
+export function parseBlocks(md: string): Block[] {
+  const lines = md.replace(/\r/g, "").split("\n");
+  const blocks: Block[] = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i++];
+    const fence = line.trim().match(/^```(\w*)/);
+    if (fence) {
+      const code = [];
+      while (i < lines.length && !lines[i].trim().startsWith("```")) code.push(lines[i++]);
+      if (i < lines.length) i++;
+      const rows = fence[1] === "bars" ? parseBars(code) : null;
+      blocks.push(rows ? { kind: "bars", rows } : { kind: "code", language: fence[1], lines: code });
+      continue;
+    }
+    const quote = line.match(/^:::quote\s+([^|]+)\|(.+)$/);
+    if (quote) {
+      const end = lines.findIndex((row, index) => index >= i && row.trim() === ":::");
+      if (end !== -1) {
+        const paragraphs = lines.slice(i, end).join("\n").trim().split(/\n\s*\n/);
+        blocks.push({ kind: "quote", name: quote[1].trim(), details: quote[2].trim(), paragraphs });
+        i = end + 1;
+        continue;
+      }
+    }
+    const callout = line.match(/^>\s*\[!(destaque|info|pendente)\]\s*(.*)$/);
+    if (callout) {
+      const type = callout[1] as keyof typeof callouts;
+      blocks.push({ kind: "callout", ...callouts[type], text: callout[2] });
+      continue;
+    }
+    const previous = blocks.at(-1);
+    if (previous?.kind === "text") previous.lines.push(line);
+    else blocks.push({ kind: "text", lines: [line] });
+  }
+  return blocks;
+}
+
+function textLine(raw: string): Line {
+  if (/^#{1,4}\s/.test(raw)) return [{ text: raw, color: "purple", bold: true }];
+  if (/^\s*\[(pendente|a escrever|todo)\]/i.test(raw)) return [{ text: raw, color: "yellow" }];
+  const li = raw.match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
+  if (li) {
+    return [{ text: `${li[1]}${li[2] === "*" ? "-" : li[2]} `, color: "muted" }, ...inline(li[3])];
+  }
+  if (raw.startsWith(">")) {
+    return [{ text: "│ ", color: "muted" }, ...inline(raw.replace(/^>\s?/, "")).map((seg) =>
+      seg.color === "text" ? { ...seg, color: "muted" as const } : seg)];
+  }
+  return raw.trim() ? inline(raw) : [];
+}
+
 export function mdToLines(md: string): Line[] {
   const out: Line[] = [];
-  let fence: string | null = null;
-  for (const raw of md.replace(/\r/g, "").split("\n")) {
-    const f = raw.trim().match(/^```(\w*)/);
-    if (f) {
-      fence = fence === null ? f[1] || "plain" : null;
-      continue;
+  for (const block of parseBlocks(md)) {
+    switch (block.kind) {
+      case "text":
+        out.push(...block.lines.map(textLine));
+        break;
+      case "code":
+        for (const raw of block.lines) {
+          out.push(block.language === "diagram" ? diagramLine(raw) : [{ text: raw || " ", color: "muted" }]);
+        }
+        break;
+      case "quote":
+        out.push([
+          { text: "“", block: "quote", color: "cyan" },
+          ...inline(block.paragraphs.join("\n\n")),
+          { text: `\n\n— ${block.name}`, color: "yellow", bold: true },
+          { text: `\n${block.details}`, color: "muted" },
+        ]);
+        break;
+      case "callout":
+        out.push([{ text: block.icon, block: "callout", color: block.color }, ...inline(block.text)]);
+        break;
+      case "bars":
+        for (const row of block.rows) {
+          const width = row.ratio ? Math.max(1, Math.round(row.ratio * 40)) : 0;
+          out.push([
+            { text: row.label, block: "bar" },
+            { text: "█".repeat(width), color: row.color },
+            { text: row.value, bold: true },
+          ]);
+        }
+        break;
     }
-    if (fence !== null) {
-      out.push(fence === "diagram" ? diagramLine(raw) : [{ text: raw || " ", color: "muted" }]);
-      continue;
-    }
-    if (/^#{1,4}\s/.test(raw)) {
-      out.push([{ text: raw, color: "purple", bold: true }]);
-      continue;
-    }
-    if (/^\s*\[(pendente|a escrever|todo)\]/i.test(raw)) {
-      out.push([{ text: raw, color: "yellow" }]);
-      continue;
-    }
-    const li = raw.match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
-    if (li) {
-      out.push([{ text: `${li[1]}${li[2] === "*" ? "-" : li[2]} `, color: "muted" }, ...inline(li[3])]);
-      continue;
-    }
-    if (/^>\s?/.test(raw)) {
-      out.push([{ text: "│ ", color: "muted" }, ...inline(raw.replace(/^>\s?/, "")).map((s) => ({ ...s, color: s.color === "text" ? ("muted" as const) : s.color }))]);
-      continue;
-    }
-    out.push(raw.trim() ? inline(raw) : []);
   }
-  // remove linhas vazias no fim
   while (out.length && out[out.length - 1].length === 0) out.pop();
   return out;
 }

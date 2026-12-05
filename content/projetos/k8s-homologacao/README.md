@@ -1,16 +1,20 @@
 # Homologação em Kubernetes na AWS
 
-Na Trade Arena, criei um ambiente de homologação **replicável e escalável** em `Kubernetes` na `AWS`.
+> [!destaque] Na Trade Arena, criei do zero um ambiente de homologação replicável, com deploy automático e observabilidade.
+
+[[Kubernetes]] [[AWS]] [[Docker]] [[CI/CD]] [[CloudWatch]] [[Grafana]]
+
+## Por que
+Testar em produção é caro. O time precisava de um ambiente igual ao real, que pudesse ser recriado do zero e recebesse cada mudança automaticamente.
 
 ## O que montei
-- Imagens `Docker` e deploy automatizado por pipelines de **CI/CD**
-- Observabilidade com **CloudWatch** e dashboards no **Grafana**
-- Um ambiente que pode ser recriado do zero, igual ao de produção
+- Imagens `Docker` dos serviços
+- Cluster `Kubernetes` na `AWS`, replicável e escalável
+- Pipelines de **CI/CD**: cada mudança aprovada vira deploy na homologação
+- **CloudWatch** para logs e métricas, com dashboards no **Grafana**
 
 ```diagram
   [git push] ─► [pipeline CI/CD] ─► [imagem Docker] ─► [Kubernetes · AWS]
                                                               │
                                               [CloudWatch] ◄──┴──► [Grafana]
 ```
-
-[a escrever] Um print do dashboard ou um diagrama mais detalhado (sem dados da empresa).
