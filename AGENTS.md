@@ -76,3 +76,50 @@ Referência: Figma, seção "03 · Mobile e modo visual", tela "G1 · Modo visua
 - Um commit por tarefa (`feat:`, `test:`, `fix:`), mensagens em português.
 - Atualize `CODEX_NOTES.md` ao fim de cada tarefa: o que fez, decisões, problemas, perguntas para o Claude.
 - Não invente dados pessoais (datas, empresas, anos de experiência, links). Deixe `TODO`/`[pendente]`.
+
+---
+
+## Rodada 2 (pedido do Felipe, 05/12)
+
+Contexto: o Claude atualizou o conteúdo com o currículo, o LinkedIn e o GitHub do Felipe
+(`content/`, `src/config/profile.ts`, `public/curriculo.pdf`). Novas pastas: `content/indicacoes/`
+(8 recomendações do LinkedIn, uma por arquivo) e `content/formacao/`. A pasta `k8s-aws-lab` virou
+`k8s-homologacao`. `Pod.age` virou `Pod.where`. O `cd` agora devolve também a listagem da pasta.
+Essas mudanças estão no disco **sem commit**.
+
+### Tarefa 5 — Commitar e validar a base do Claude
+1. Rode `npm run typecheck`, `npm test` e `npm run build`. Corrija o que quebrar por causa das mudanças acima
+   (ex.: testes que esperavam `cd` sem `lines`, `projectLabels`, `age` → `where`).
+2. Commit: `feat: conteúdo do currículo e LinkedIn, indicações e formação`.
+
+### Tarefa 6 — Tab completo, estilo zsh (`src/terminal/commands.ts` → `complete`, `src/components/Terminal.tsx`)
+- **Argumentos por comando:** `cd` → só pastas; `cat` → arquivos `.md`/`.txt` e pastas (para seguir o caminho);
+  `open` → links, arquivos e pastas, mais os links da raiz (`curriculo.pdf`) de qualquer pasta;
+  `git` → `log`; `kubectl` → `get pods`; `ls`/`tree` → pastas.
+- **Tab repetido cicla** entre as opções (menu-complete): o 1º Tab completa o prefixo comum e lista as opções
+  uma vez; os seguintes trocam a opção no prompt, com a atual destacada na lista. `Shift+Tab` volta, `Esc` cancela.
+- **Texto fantasma:** quando houver um único complemento, mostrar o restante em cinza depois do cursor;
+  `→` (seta direita) ou `Tab` aceita.
+- **Celular:** não há Tab. Mostrar um botão `⇥ tab` ao lado do prompt (só em telas ≤ 720px e quando houver texto).
+- `complete()` pode ganhar campos novos no retorno (ex.: `ghost`), sem quebrar quem já usa.
+- Testes novos em `src/terminal/__tests__/` para cada caso acima.
+
+### Tarefa 7 — Atalhos no terminal
+- Aliases: `indicacoes` e `recomendacoes` → `cat ~/indicacoes/README.md`; `curriculo` → `open curriculo.pdf`;
+  `linkedin` / `github` → abrem os links do `profile`.
+- Incluir `cd indicacoes` nas sugestões da raiz (a barra mostra no máx. 5).
+
+### Tarefa 8 — Modo visual: novas seções
+- **Indicações** (âncora na nav, entre Experiência e Contato): cards com o trecho entre aspas “…” de cada
+  item do `content/indicacoes/README.md`, nome, e a 2ª linha do `.md` (cargo · relação · data).
+  Botão “ler completa” expande o texto inteiro (`aria-expanded`); link “Ver no LinkedIn”.
+  Grid de 2 colunas no desktop, 1 no celular, animação de entrada como as outras seções.
+- **Formação**: `content/formacao/README.md` renderizado.
+- **Experiência**: manter a linha do tempo do `profile.timeline` e adicionar, em cada item, um link para abrir o
+  arquivo correspondente de `content/experiencia/` (no próprio modo visual, expandindo).
+- O hero passa a mostrar `profile.location` junto da disponibilidade.
+- Tudo gerado a partir de `content/` e `profile`, sem texto fixo duplicado.
+
+### Entrega
+Um commit por tarefa, `npm test` + `npm run build` passando, `CODEX_NOTES.md` atualizado com uma seção
+"Rodada 2", dev server rodando em http://localhost:3000.

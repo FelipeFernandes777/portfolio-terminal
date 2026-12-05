@@ -1,4 +1,4 @@
-backend    Java · Spring Boot  [confirmar]
-banco      PostgreSQL · Redis
-frontend   Next.js · TypeScript
-infra      Docker · GitHub Actions · deploy blue/green
+backend    Java · Spring Boot
+banco      PostgreSQL (AWS RDS) · Redis
+frontend   Next.js
+infra      Vercel · Hostinger · Cloudflare · bastion host EC2

@@ -1,8 +1,9 @@
 // Dados pessoais usados pelo terminal e pelo modo visual.
-// Tudo que estiver marcado com TODO precisa ser confirmado antes de publicar.
+// Fonte: currículo (dez/2026), LinkedIn e GitHub do Felipe.
 
 export interface TimelineItem {
   hash: string;
+  /** Período, ex.: "nov/2025 – dez/2026". */
   year: string;
   text: string;
   head?: boolean;
@@ -11,37 +12,38 @@ export interface TimelineItem {
 
 export interface Pod {
   name: string;
-  /** Tempo de experiência com a tecnologia, ex.: "3y". */
-  age: string;
+  /** Onde a tecnologia foi usada (aparece no `kubectl get pods`). */
+  where: string;
 }
 
 export const profile = {
   name: "Felipe Fernandes",
+  fullName: "Felipe Fernandes de Carvalho",
   user: "felipe",
   host: "portfolio",
-  role: "Desenvolvedor Backend & Cloud",
-  stack: ["Java", "Spring Boot", "PostgreSQL", "Redis", "Docker", "Kubernetes", "AWS"],
-  availability: "Aberto a vagas remotas · CLT ou PJ",
-  // TODO: confirmar qual e-mail aparece no site.
+  role: "Desenvolvedor Full-Stack · Backend & Cloud",
+  stack: ["Java", "Spring Boot", "PostgreSQL", "Redis", "Next.js", "Angular", "Docker", "Kubernetes", "AWS"],
+  location: "Belo Horizonte, MG",
+  availability: "Disponibilidade imediata · remoto ou híbrido",
   email: "felipe524.fernandes@gmail.com",
-  // TODO: preencher. Vazio = o link não aparece.
-  linkedin: "",
-  github: "",
+  linkedin: "https://www.linkedin.com/in/felipe-fernandes-ab7a3622a/",
+  github: "https://github.com/FelipeFernandes777",
   resume: "/curriculo.pdf",
-  // TODO: trocar anos e textos pelos reais. Itens "pending" aparecem em amarelo.
   timeline: [
-    { hash: "a3f9c21", year: "????", text: "Backend & Cloud · PuxaCRM em produção", head: true },
-    { hash: "e71b0d4", year: "????", text: "Otimização do p99: 14,6 s → 800–900 ms" },
-    { hash: "9c2e118", year: "????", text: "Kubernetes + CI/CD na AWS" },
-    { hash: "41d7aa0", year: "????", text: "[pendente] formação / primeiro emprego", pending: true },
+    { hash: "a3f9c21", year: "nov/2025 – dez/2026", text: "Trade Arena · Desenvolvedor Full-Stack Pleno: p99 de 14,6 s → 800–900 ms, K8s na AWS", head: true },
+    { hash: "7b1e0aa", year: "mai/2025 – out/2025", text: "RJ Digital · Desenvolvedor Web Júnior: Next.js, React, Node.js, Spring Boot" },
+    { hash: "c45d2f9", year: "nov/2023 – mai/2025", text: "Instituto Faculeste e Faculdade Iguaçu · Técnico de Informática" },
+    { hash: "e71b0d4", year: "2022 – atual", text: "Freelancer · PuxaCRM em produção, sistemas sob medida, automações" },
+    { hash: "41d7aa0", year: "set/2022 – ago/2023", text: "EducaMinas · Técnico de Informática: suporte, redes e infraestrutura" },
   ] as TimelineItem[],
-  // TODO: trocar "?" pelo tempo real de experiência (ex.: "3y").
   pods: [
-    { name: "spring-boot-api", age: "?" },
-    { name: "postgresql-0", age: "?" },
-    { name: "redis-cache", age: "?" },
-    { name: "nextjs-frontend", age: "?" },
-    { name: "grafana", age: "?" },
+    { name: "spring-boot-api", where: "Trade Arena · PuxaCRM · RJ Digital" },
+    { name: "postgresql-0", where: "Trade Arena · PuxaCRM · RJ Digital" },
+    { name: "redis-cache", where: "Trade Arena (ElastiCache) · PuxaCRM" },
+    { name: "angular-frontend", where: "Trade Arena" },
+    { name: "nextjs-frontend", where: "PuxaCRM · RJ Digital" },
+    { name: "k8s-homologacao", where: "Trade Arena (AWS)" },
+    { name: "grafana", where: "Trade Arena (+ CloudWatch)" },
   ] as Pod[],
 };
 
@@ -51,5 +53,5 @@ export type Profile = typeof profile;
 export const projectLabels: Record<string, string> = {
   puxacrm: "Case principal",
   "performance-p99": "Resultado medido",
-  "k8s-aws-lab": "Opcional",
+  "k8s-homologacao": "Infra e observabilidade",
 };

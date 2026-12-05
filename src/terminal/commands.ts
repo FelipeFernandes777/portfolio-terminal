@@ -50,6 +50,18 @@ function entrySeg(node: FsNode, ctx: Ctx, dirPath: Path): Seg {
   return { text: node.name, color: "cyan", underline: true, cmd: `open ${rel}` };
 }
 
+/** Lista curta (como `ls`) de uma pasta, com comandos clicáveis relativos a `ctx.cwd`. */
+function inlineListing(dir: DirNode, ctx: Ctx, dirPath: Path): Line[] {
+  const kids = sortedChildren(dir);
+  if (!kids.length) return [];
+  const line: Line = [];
+  kids.forEach((k, i) => {
+    if (i) line.push({ text: "     ", color: "text" });
+    line.push(entrySeg(k, ctx, dirPath));
+  });
+  return [line];
+}
+
 function notFound(cmdName: string, arg: string, ctx: Ctx, kind: "dir" | "file" | "any"): Result {
   const target = resolvePath(ctx.cwd, arg);
   const parentPath = target.slice(0, -1);
@@ -151,7 +163,8 @@ export const COMMANDS: Command[] = [
         const rel = relativePath(ctx.cwd, path);
         return err(`cd: not a directory: ${arg}`, [didYouMean(`${node.type === "file" ? "cat" : "open"} ${rel}`)]);
       }
-      return { cwd: path };
+      // Mostra o conteúdo da pasta logo após o cd: quem não usa terminal já vê para onde ir.
+      return { cwd: path, lines: inlineListing(node, { ...ctx, cwd: path }, path) };
     },
   },
   {
@@ -233,7 +246,7 @@ export const COMMANDS: Command[] = [
           { text: profile.role, color: "yellow" },
         ],
         [{ text: profile.stack.join(" · "), color: "cyan" }],
-        [{ text: profile.availability, color: "muted" }],
+        [{ text: `${profile.location} · ${profile.availability}`, color: "muted" }],
       ],
     }),
   },
@@ -304,17 +317,17 @@ export const COMMANDS: Command[] = [
       }
       return {
         lines: [
-          [{ text: pad("NAME", 24) + pad("READY", 8) + pad("STATUS", 10) + pad("RESTARTS", 11) + "AGE", color: "muted" }],
+          [{ text: pad("NAME", 20) + pad("READY", 8) + pad("STATUS", 10) + "USADO EM", color: "muted" }],
           ...profile.pods.map(
             (p) =>
               [
-                { text: pad(p.name, 24) + pad("1/1", 8), color: "text" },
+                { text: pad(p.name, 20) + pad("1/1", 8), color: "text" },
                 { text: pad("Running", 10), color: "green" },
-                { text: pad("0", 11) + p.age, color: "text" },
+                { text: p.where, color: "text" },
               ] as Line,
           ),
           [],
-          [{ text: "# AGE = tempo de experiência com cada tecnologia", color: "muted" }],
+          [{ text: "# cada pod é uma tecnologia; USADO EM mostra onde ela rodou de verdade", color: "muted" }],
         ],
       };
     },

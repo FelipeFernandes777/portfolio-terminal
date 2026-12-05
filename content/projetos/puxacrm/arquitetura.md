@@ -3,15 +3,16 @@
 ```diagram
   navegador
      │
-  [Next.js]  ── SSR / páginas do app
+  [Next.js]  ── front-end na Vercel, DNS na Cloudflare
      │  REST + JSON
-  [API Spring Boot]
-     ├──► [PostgreSQL]   dados principais
-     └──► [Redis]        cache de leituras pesadas
+  [API Spring Boot]  ── Hostinger
+     ├──► [Redis]        cache
+     └──► [PostgreSQL]   AWS RDS, acesso só via bastion (EC2)
 ```
 
-## Entrega
-- CI no `GitHub Actions`: testes, build e imagem `Docker`
-- Deploy **blue/green**: troca de versão sem derrubar o sistema
+## Decisões
+- **Banco sem IP público**: o acesso administrativo passa pelo bastion host, o que reduz a superfície de ataque.
+- **Front e API separados**: o front escala na Vercel sem depender do servidor da API.
+- **Cache em Redis** para as leituras mais frequentes.
 
-[a escrever] Detalhes: autenticação, multi-tenant, filas, observabilidade.
+[a escrever] Autenticação, multiempresa e integração com o WhatsApp.

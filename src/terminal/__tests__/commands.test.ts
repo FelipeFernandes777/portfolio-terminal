@@ -52,8 +52,11 @@ describe("runCommand", () => {
   });
 
   it("cd entra em uma subpasta e cd .. volta ao nível anterior", () => {
-    expect(runCommand("cd api-web", context(["projetos"]))).toEqual({ cwd: ["projetos", "api-web"] });
-    expect(runCommand("cd ..", context(["projetos", "api-web"]))).toEqual({ cwd: ["projetos"] });
+    expect(runCommand("cd api-web", context(["projetos"]))).toMatchObject({
+      cwd: ["projetos", "api-web"],
+      lines: [[{ text: "README.md", cmd: "cat README.md", underline: true }]],
+    });
+    expect(runCommand("cd ..", context(["projetos", "api-web"]))).toMatchObject({ cwd: ["projetos"] });
   });
 
   it.each([

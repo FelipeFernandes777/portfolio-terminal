@@ -1,24 +1,30 @@
 # PuxaCRM
 
-CRM SaaS para pequenas empresas, em produção em [puxacrm.app](https://puxacrm.app)
-
-## Problema
-[a escrever] Qual dor o produto resolve e para quem.
+CRM para equipes que vendem pelo WhatsApp, em produção em [puxacrm.app](https://puxacrm.app).
 
 ## Minha parte
-[pendente] O que foi seu e o que foi do CTO: back-end, infra, deploy, banco.
+Projetei e desenvolvi o sistema **de ponta a ponta**: modelagem do sistema e do banco, back-end, front-end e infraestrutura.
 
-## Arquitetura
+## Stack
+- Back-end em `Java` + `Spring Boot`, com `PostgreSQL` e cache em `Redis`
+- Front-end em `Next.js`
+
+## Infraestrutura
 ```diagram
-  [Next.js] ──► [API Spring Boot] ──► [PostgreSQL]
-                        └──► [Redis (cache)]
-  GitHub Actions ─► Docker ─► deploy blue/green
+  [Cloudflare DNS]
+        │
+  [Next.js · Vercel] ──► [API Spring Boot · Hostinger] ──► [Redis]
+                                   │
+                         [bastion host · EC2]
+                                   │
+                         [PostgreSQL · AWS RDS]
 ```
+- O banco fica no AWS RDS, sem acesso público: só se chega a ele por um bastion host (EC2).
+
+## Problema
+[a escrever] Qual dor do vendedor de WhatsApp o produto resolve (ex.: leads perdidos no meio das conversas).
 
 ## O que foi difícil
-[a escrever] Um problema real e como você resolveu.
+[a escrever] Um problema real do PuxaCRM e como você resolveu.
 
-## Resultado
-- **p99 de 14,6 s para 800–900 ms** depois de tabela intermediária, índices e Redis ([ver o case](cmd:cd ../performance-p99))
-
-Mais detalhes: [arquitetura.md](cmd:cat arquitetura.md) · [stack.txt](cmd:cat stack.txt)
+Mais detalhes: [arquitetura.md](cmd:cat arquitetura.md) · [stack.txt](cmd:cat stack.txt) · [abrir o site](cmd:open demo)

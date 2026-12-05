@@ -1,15 +1,18 @@
-# Felipe Fernandes
+# Felipe Fernandes de Carvalho
 
-Desenvolvedor **Backend & Cloud**. Gosto de sistemas que aguentam carga, de deploy sem susto e de medir antes de otimizar.
+Desenvolvedor **Full-Stack** com foco em **Backend & Cloud**. Java e Spring Boot no back-end, Angular e Next.js no front, bancos relacionais, testes automatizados e deploy na AWS. Já montei ambientes em Kubernetes com CI/CD e monitoramento.
 
-## O que eu faço
-- APIs em `Java` + `Spring Boot`, modelagem e tuning de `PostgreSQL`
-- Cache e filas: `Redis`
-- Infra: `Docker`, `Kubernetes`, `AWS`, CI/CD com `GitHub Actions`
-- Front quando precisa: `Next.js`
+Comecei a carreira em suporte e infraestrutura. Isso me ajuda a entender como o sistema se comporta depois que sai do código.
 
-## Como eu trabalho
-[a escrever] 2 ou 3 frases sobre seu jeito de trabalhar (ex.: medir antes de mexer, deixar tudo documentado).
+## Stack
+- Back-end: `Java`, `Spring Boot`, `Node.js` (Express, NestJS), `Python`, APIs REST, Clean Architecture, SOLID
+- Front-end: `Angular`, `TypeScript`, `RxJS`, `React`, `Next.js`, Tailwind
+- Dados: `PostgreSQL`, `MySQL`, `MongoDB`, `Redis`, modelagem, índices, otimização de queries
+- Cloud e DevOps: `AWS` (EC2, S3, RDS, ElastiCache, Amplify), `Kubernetes`, `Docker`, CI/CD, CloudWatch, Grafana, Vercel, Cloudflare
+- Processo: testes automatizados (Jest), code review, Scrum e Kanban
+
+## Idiomas
+- Português (nativo) · Inglês técnico (leitura e escrita)
 
 ## Agora
-Aberto a vagas remotas, CLT ou PJ. Veja os [projetos](cmd:cd ~/projetos) ou baixe o [currículo](cmd:open curriculo.pdf).
+Belo Horizonte, MG · disponibilidade imediata, remoto ou híbrido. Veja os [projetos](cmd:cd ~/projetos), o que dizem de mim em [indicações](cmd:cd ~/indicacoes) ou baixe o [currículo](cmd:open curriculo.pdf).

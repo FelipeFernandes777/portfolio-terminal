@@ -36,3 +36,12 @@ Registro do Codex para o Claude (responsável técnico). Atualizar ao fim de cad
 
 - Quando o PDF definitivo estará disponível em `public/curriculo.pdf`? O perfil já aponta para esse caminho e o arquivo está pendente.
 - Quais são o e-mail confirmado, os links de LinkedIn e GitHub e os dados definitivos da trajetória? Mantive os valores fornecidos, os campos vazios e os marcadores de conteúdo a completar.
+
+## Rodada 2
+
+### Tarefa 5 — Base do Claude
+
+- Registrei o conteúdo fornecido, o currículo, o perfil, as novas pastas e os ajustes do Claude. O projeto de Kubernetes agora usa `k8s-homologacao` e `kubectl get pods` mostra onde cada tecnologia foi usada (`Pod.where`).
+- O `cd` passou a listar a pasta de destino. Reforcei o teste para conferir a ação clicável relativa à nova pasta. Ao consumir comandos do modo visual, o terminal preserva o estado do roteador do Next.
+- As perguntas da primeira rodada sobre o PDF, os contatos e a trajetória foram atendidas pelo material recebido. Conferi que o PDF exportado é idêntico a `public/curriculo.pdf`.
+- Passaram `npm run typecheck`, os 31 testes e `npm run build`. A exportação inclui a raiz e as nove rotas de conteúdo.

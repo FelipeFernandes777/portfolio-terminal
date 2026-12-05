@@ -232,7 +232,9 @@ export function Terminal({ root, onModeChange }: Props) {
       const command = window.history.state?.terminalCommand;
       if (typeof command === "string") {
         // Consome o pedido do modo visual antes de executar, inclusive em recargas.
-        window.history.replaceState(null, "");
+        // Preserva o estado interno do roteador do Next e remove só o comando pendente.
+        const { terminalCommand: _done, ...rest } = (window.history.state ?? {}) as Record<string, unknown>;
+        window.history.replaceState(rest, "");
         skipRef.current = true;
       }
       const d = new Date();
