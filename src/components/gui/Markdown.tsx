@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { diagramLine, inline, parseBlocks, type Quote } from "@/terminal/markdown";
+import { Screenshot } from "../Screenshot";
 import { Badge, BarRow } from "../MarkdownParts";
 
 interface Props {
@@ -135,6 +136,8 @@ export function Markdown({ source, onCommand, headingOffset = 0 }: Props) {
                 )) : block.lines.join("\n")}</code>
               </pre>
             );
+          case "image":
+            return <Screenshot key={i} src={block.src} caption={block.caption} />;
           case "quote":
             return <QuoteCard key={i} quote={block} linkedin={linkedin} onCommand={onCommand} />;
           case "callout":

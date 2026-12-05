@@ -6,6 +6,18 @@ CRM para equipes comerciais brasileiras que vendem pelo **WhatsApp**. A promessa
 
 [[Java]] [[Spring Boot]] [[PostgreSQL]] [[Redis]] [[Next.js]] [[AWS RDS]] [[EC2]] [[Vercel]] [[Cloudflare]]
 
+## Telas
+
+![Demonstração pública de uma conversa avançando no funil.](/projetos/puxacrm/inicio.webp)
+
+![Respostas rápidas no atendimento pelo WhatsApp.](/projetos/puxacrm/conversas.webp)
+
+![Página inicial no celular.](/projetos/puxacrm/inicio-celular.webp)
+
+![Exemplo de distribuição de leads entre vendedores.](/projetos/puxacrm/distribuicao.webp)
+
+![Primeiros passos para configurar a equipe.](/projetos/puxacrm/primeiros-passos.webp)
+
 ## O problema
 Em equipe que vende pelo WhatsApp, três coisas dão errado sempre:
 - A conversa fica presa no celular do vendedor. Quando ele sai da empresa, o histórico vai junto.

@@ -229,6 +229,97 @@ body {
   text-decoration-thickness: 1px;
 }
 
+.screenshot {
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.4em 0;
+}
+
+.screen .screenshot {
+  max-width: min(520px, 100%);
+}
+
+.screenshot .screenshot-open {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 1px solid var(--term-border);
+  border-radius: var(--radius-window);
+  overflow: hidden;
+  cursor: zoom-in;
+  background: var(--term-window);
+}
+
+.gui .screenshot-open { border-color: var(--doc-line); }
+
+.screenshot-open img {
+  display: block;
+  max-width: 100%;
+  max-height: 500px;
+  width: auto;
+  height: auto;
+}
+
+.screenshot figcaption {
+  margin-top: 0.45em;
+  font-size: 0.95em;
+  color: var(--term-muted);
+}
+
+.gui .screenshot figcaption { color: var(--doc-muted); }
+
+.screenshot-dialog {
+  padding: 0;
+  max-width: 95vw;
+  max-height: 95dvh;
+  border: 1px solid var(--term-border);
+  border-radius: var(--radius-window);
+  background: var(--term-window);
+  color: var(--term-text);
+}
+
+.screenshot-dialog::backdrop { background: rgb(0 0 0 / 80%); }
+
+.screenshot-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px;
+}
+
+.screenshot .screenshot-toolbar button {
+  padding: 6px 12px;
+  border: 1px solid var(--term-border);
+  border-radius: var(--radius-chip);
+  font: inherit;
+  color: var(--term-text);
+  text-decoration: none;
+  background: var(--term-selection);
+  cursor: pointer;
+}
+
+.screenshot button:focus-visible {
+  outline: 2px solid var(--term-blue);
+  outline-offset: 2px;
+}
+
+.screenshot-scroll {
+  overflow: auto;
+  max-height: calc(95dvh - 64px);
+}
+
+.screenshot-scroll img {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+  max-height: calc(95dvh - 64px);
+}
+
+.screenshot-scroll img.actual-size {
+  max-width: none;
+  max-height: none;
+}
+
 .term-banner {
   margin: 0.85em 0 1em;
 }

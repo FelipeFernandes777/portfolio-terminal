@@ -50,6 +50,15 @@ describe("mdToLines", () => {
 });
 
 describe("blocos e destaques compartilhados", () => {
+  it("reconhece imagens locais com legenda e preserva exemplos literais", () => {
+    const md = "![Tela inicial](/projetos/inicio.webp)";
+    expect(mdToLines(md)).toEqual([[{ text: "Tela inicial", src: "/projetos/inicio.webp", block: "image" }]]);
+    expect(parseBlocks("```\n" + md + "\n```")[0].kind).toBe("code");
+    for (const src of ["https://example.org/x.webp", "//example.org/x.webp", "/../x.webp"]) {
+      expect(parseBlocks(`![Tela](${src})`)[0].kind).toBe("text");
+    }
+  });
+
   it("mantém a citação inteira em uma linha lógica, com parágrafos, ação e assinatura", () => {
     const md = ":::quote Nome | Cargo · relação · data\r\nPrimeiro.\r\n\r\n[Segundo](cmd:help)\r\n:::\r\nFim";
     expect(parseBlocks(md)[0]).toEqual({

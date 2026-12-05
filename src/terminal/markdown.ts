@@ -68,6 +68,7 @@ const callouts = {
 
 type Block =
   | Quote
+  | { kind: "image"; caption: string; src: string }
   | { kind: "text"; lines: string[] }
   | { kind: "code"; language: string; lines: string[] }
   | { kind: "callout"; text: string; icon: string; color: Color }
@@ -116,6 +117,11 @@ export function parseBlocks(md: string): Block[] {
       if (i < lines.length) i++;
       const rows = fence[1] === "bars" ? parseBars(code) : null;
       blocks.push(rows ? { kind: "bars", rows } : { kind: "code", language: fence[1], lines: code });
+      continue;
+    }
+    const image = line.trim().match(/^!\[([^\]]+)\]\((\/(?!\/)[\w./-]+\.(?:webp|png|jpe?g|avif|gif))\)$/i);
+    if (image && !image[2].split("/").includes("..")) {
+      blocks.push({ kind: "image", caption: image[1], src: image[2] });
       continue;
     }
     const quote = line.match(/^:::quote\s+([^|]+)\|(.+)$/);
@@ -175,6 +181,9 @@ export function mdToLines(md: string): Line[] {
         for (const raw of block.lines) {
           out.push(block.language === "diagram" ? diagramLine(raw) : [{ text: raw || " ", color: "muted" }]);
         }
+        break;
+      case "image":
+        out.push([{ text: block.caption, src: block.src, block: "image" }]);
         break;
       case "quote":
         out.push([

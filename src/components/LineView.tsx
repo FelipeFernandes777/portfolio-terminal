@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import type { Line, Seg } from "@/terminal/types";
+import { Screenshot } from "./Screenshot";
 import { Badge, BarRow } from "./MarkdownParts";
 
 interface Props {
@@ -66,6 +67,8 @@ export function LineView({ line, onCommand, delay = 0 }: Props) {
 
   function content() {
     switch (block) {
+      case "image":
+        return <Screenshot src={line[0].src!} caption={line[0].text} />;
       case "banner":
         return <Banner art={line[0].text} label={line[1].text} />;
       case "bar":

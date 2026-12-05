@@ -117,3 +117,10 @@ Registro do Codex para o Claude (responsável técnico). Atualizar ao fim de cad
 - A imagem de 1200 × 630 usa `ImageResponse`, a paleta do terminal e o perfil. O build gera a versão geral e uma para cada projeto com o título público do README. Os metadados apontam para arquivos com extensão PNG para que hospedagens estáticas identifiquem o formato.
 - Incluí o ícone SVG, o cartão grande do Twitter, URLs canônicas e versões alternativas em pt-BR e inglês. A origem vem de `NEXT_PUBLIC_SITE_URL`, com fallback local. Os destinos em inglês serão gerados na tarefa 15.
 - Conferi a imagem renderizada e as tags no HTML exportado. O TypeScript e o build passaram.
+
+### Tarefa 14 — Telas públicas do PuxaCRM
+
+- Capturei somente a página inicial de [puxacrm.app](https://puxacrm.app/), em uma sessão isolada do WebKit, sem login. As telas mostram a animação e os exemplos ilustrativos da página comercial. Não acessei contas, conversas ou registros de clientes.
+- Incluí cinco WebPs no case, dois de 1440 × 900 e três de 390 × 844. A sintaxe de imagem aceita caminhos locais. Estendi `Seg` com `src` opcional e o tipo de bloco `image` para transportar a legenda e o caminho.
+- O mesmo diálogo nativo nos dois modos oferece ajuste à tela, tamanho real, fechamento por Esc ou botão e retorno do foco à miniatura.
+- Conferi dimensões, abertura, tamanho real, fechamento e foco no WebKit. Passaram o TypeScript, os 71 testes e o build.
