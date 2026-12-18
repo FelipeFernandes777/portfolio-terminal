@@ -1,8 +1,16 @@
 # Indicações
 
-> [!destaque] 9 recomendações públicas no LinkedIn: um COO que me supervisionou, o CTO do PuxaCRM, colegas de equipe e de outras áreas.
+> [!destaque] 10 recomendações públicas no LinkedIn: o tech lead e o COO que me supervisionaram na Trade Arena, o CTO do PuxaCRM, colegas de equipe e de outras áreas.
 
 Todas estão completas abaixo e também no [LinkedIn](https://www.linkedin.com/in/felipefernandescarvalho/details/recommendations/).
+
+:::quote Tadeu Guimarães | Tech Lead na Trade Arena · supervisionava o Felipe diretamente · dez/2026
+Trabalhei de perto com o Felipe Fernandes na Trade Arena, como responsável técnico da plataforma. Nesse período, acompanhei o trabalho dele tanto no back-end quanto na infraestrutura. O que mais valorizo no Felipe é a curiosidade técnica que ele leva para o trabalho. Ele quer entender como o sistema funciona, onde o problema começa e o que precisa ser validado para seguir com segurança.
+
+No back-end, acompanhei de perto a integração do módulo de entidades, que ele tocou com autonomia, e revisei a contribuição dele para a otimização do ranking do Top Traders. Na infraestrutura, o Felipe assumiu o ambiente de homologação na AWS e trabalhou na automação dos deploys, com testes de saúde e retorno automático à versão anterior em caso de falha. Também organizou e documentou o plano de recuperação do ambiente, com atenção ao que precisava ser preservado para o time dar continuidade ao trabalho.
+
+Vi o Felipe amadurecer tecnicamente ao longo desse período e assumir responsabilidades em áreas diferentes da plataforma. Recomendo o trabalho dele para equipes de engenharia que valorizam gente com iniciativa, disposição para investigar problemas a fundo e vontade de entender o sistema de ponta a ponta. Foi muito bom trabalhar com você, Felipe.
+:::
 
 :::quote Igor Tamberi dos Santos | COO na Trade Arena · supervisionava o Felipe diretamente · dez/2026
 Tive a oportunidade de trabalhar com o Felipe na Trade Arena e acompanhei de perto sua evolução desde o processo seletivo. Logo de início, me chamou atenção a curiosidade técnica, a humildade para aprender e a persistência em resolver problemas complexos. No dia a dia, Felipe demonstrou responsabilidade com prazos, clareza na comunicação e disposição para ajudar o time, mesmo em cenários de pressão. Ele combina uma boa base técnica com organização e preocupação genuína com continuidade do trabalho. Mesmo em processos de transição, teve o cuidado de documentar, compartilhar contexto e facilitar a vida de quem ficaria com as tarefas. Além da parte técnica, destaco o respeito nas relações, a escuta atenta e a postura ética. Recomendo o Felipe com confiança para posições que exijam aprendizado rápido, colaboração e compromisso com qualidade.

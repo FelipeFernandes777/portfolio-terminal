@@ -1,3 +1,7 @@
+# Graduação
+
+- Engenharia de Software · UNA (Belo Horizonte) · início em fev/2027
+
 # Cursos e certificações
 
 - **Em andamento:** AWS Certified Cloud Practitioner

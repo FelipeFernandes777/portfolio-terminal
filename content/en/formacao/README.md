@@ -1,3 +1,7 @@
+# Degree
+
+- Software Engineering at UNA (Belo Horizonte) · starting Feb 2027
+
 # Courses and certifications
 
 - **In progress** — AWS Certified Cloud Practitioner
